@@ -44,13 +44,13 @@ const onError = () => {
         />
       </picture>
     </div>
-    <div class="flex min-w-0 flex-1 flex-col gap-3xs bg-muted/50 p-sm">
-      <div class="truncate text-sm text-muted-foreground">{{ media.streamer }}</div>
+    <div class="flex min-w-0 flex-1 flex-col gap-3xs bg-muted/50 p-sm md:p-md">
+      <div class="truncate text-[0.9375rem] text-muted-foreground">{{ media.streamer }}</div>
       <div v-if="media.isLive" class="truncate text-heading font-bold text-live">Live</div>
       <div v-else class="truncate text-heading font-bold tabular-nums">
         {{ formatClock(media.duration) }}
       </div>
-      <div class="truncate text-sm text-muted-foreground">
+      <div class="text-[0.9375rem] text-muted-foreground">
         {{ media.isLive ? 'Now' : formatDateTime(media.publishTime) }}
       </div>
     </div>

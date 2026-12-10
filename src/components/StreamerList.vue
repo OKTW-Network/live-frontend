@@ -10,15 +10,15 @@ defineProps({
 </script>
 
 <template>
-  <nav class="flex flex-col gap-3xs px-xs pb-md" aria-label="Streamers">
+  <nav class="flex flex-col gap-2xs px-2xs pb-md" aria-label="Streamers">
     <UiButton
       as="a"
       href="#"
       :variant="selectedStreamer === '' ? 'secondary' : 'ghost'"
-      class="w-full justify-start!"
+      class="h-11! w-full justify-start! gap-sm! px-xs!"
     >
-      <HomeIcon aria-hidden="true" />
-      <span class="truncate">Home Page</span>
+      <HomeIcon class="size-5" aria-hidden="true" />
+      <span class="truncate text-[0.9375rem]">Home Page</span>
     </UiButton>
     <UiSeparator />
     <UiButton
@@ -28,14 +28,15 @@ defineProps({
       :href="`#${stream.streamer}`"
       :variant="selectedStreamer === stream.streamer ? 'secondary' : 'ghost'"
       :aria-current="selectedStreamer === stream.streamer ? 'page' : undefined"
-      class="w-full justify-start!"
+      class="h-11! w-full justify-start! gap-sm! px-xs!"
     >
       <VideoCameraIcon
+        class="size-5"
         :class="stream.isLive ? 'text-live' : 'text-muted-foreground'"
         :aria-label="stream.isLive ? 'Live' : undefined"
         :aria-hidden="stream.isLive ? undefined : 'true'"
       />
-      <span class="truncate">{{ stream.streamer }}</span>
+      <span class="truncate text-[0.9375rem]">{{ stream.streamer }}</span>
     </UiButton>
   </nav>
 </template>
