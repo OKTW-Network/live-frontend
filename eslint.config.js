@@ -15,6 +15,34 @@ export default [
       globals: { ...globals.browser }
     }
   },
+  // ES6+ floor: no pre-ES2015 patterns where a modern form exists (script blocks and templates alike).
+  {
+    rules: {
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'object-shorthand': 'error',
+      'prefer-arrow-callback': 'error',
+      'prefer-template': 'error',
+      'prefer-rest-params': 'error',
+      'prefer-spread': 'error',
+      'prefer-exponentiation-operator': 'error',
+      'prefer-object-spread': 'error',
+      'prefer-object-has-own': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.name='require']",
+          message: 'Use ES module import, not CommonJS require().'
+        },
+        {
+          selector: "MemberExpression[object.name='module'][property.name='exports']",
+          message: 'Use ES module export, not module.exports.'
+        }
+      ],
+      'vue/prefer-template': 'error',
+      'vue/object-shorthand': 'error'
+    }
+  },
   {
     files: ['*.config.js', 'scripts/**/*.js'],
     languageOptions: { globals: { ...globals.node } }

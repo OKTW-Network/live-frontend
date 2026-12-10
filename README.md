@@ -39,7 +39,7 @@ OKTW_LAN_PROXY_TARGET=https://live.oktw.one pnpm dev
 - 送出前的檢查：
 
 ```sh
-pnpm lint      # ESLint + 單位檢查（scripts/check-units.js）
+pnpm lint      # ESLint（含 ES6+ 語法下限）+ 單位檢查（scripts/check-units.js）
 pnpm test      # Vitest
 pnpm build     # 建置 dist/（ES2022）
 pnpm format    # Prettier 格式化 src/ 與 scripts/
@@ -82,6 +82,14 @@ scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規�
 - **播放器熱路徑直接寫 DOM**（`src/modules/player/Player.vue`）：`timeupdate` / `seeking` 時進度條值、`aria-valuetext` 與時間文字由 `writeProgressDom` 直接寫入，控制列隱藏且未拖曳時整段跳過。改成響應式綁定會讓 Firefox 播放卡頓。
 - **聊天狀態不能經過 Player 的 props**（`WatchPage.vue`、`Player.vue`）：彈幕元件各自呼叫 `useChat()`，透過 `#overlay`、`#title-extra`、`#actions`、`#controls` slot 放進 `Player`。slot 內容若在父層讀取響應式資料會算進 `Player` 的 render，導致每則訊息都重繪播放器。
 - **播放清單是 virtual list**（`PlaylistView.vue`、`rowWindow.js`）：只掛載目前畫面加上下各一個畫面（`overscan = 1`）的列，其餘用上下兩個 spacer（列數 × 量測列高 − row gap）撐出高度，容器設 `[overflow-anchor:none]`。同一列卡片必須等高，不要在卡片加 `content-visibility`（畫面外的卡片會回報假高度，量測會錯）。
+
+## 語法規則
+
+純 JavaScript，下限 ES6（ES2015），可以用到 ES2022（`build.target`）。`pnpm lint` 由 `eslint.config.js` 強制：
+
+- 只用 ES module（`import` / `export`）；`require()`、`module.exports` 會報錯。
+- `const` / `let`，不用 `var`；沒重新賦值就用 `const`。
+- 有現代寫法就用現代寫法：箭頭函式 callback、物件簡寫、template literal（script 與 template 都檢查）、rest / spread（不用 `arguments`、`apply`、`Object.assign({}, …)`）、`**`、`Object.hasOwn`。
 
 ## 樣式規則
 
