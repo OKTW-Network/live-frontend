@@ -5,7 +5,10 @@ describe('parseHash', () => {
   it.each([
     ['', { streamer: '', file: undefined }],
     ['#cute_panda', { streamer: 'cute_panda', file: undefined, isLive: false }],
-    ['cute_panda/live', { streamer: 'cute_panda', isLive: true, targetFilename: 'cute_panda.m3u8' }],
+    [
+      'cute_panda/live',
+      { streamer: 'cute_panda', isLive: true, targetFilename: 'cute_panda.m3u8' }
+    ],
     [
       'cute_panda/cute_panda-1698758357',
       { file: 'cute_panda-1698758357', targetFilename: 'cute_panda-1698758357.mp4', params: {} }
