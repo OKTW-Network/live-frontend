@@ -11,20 +11,39 @@
 
 技術：Vue 3、Tailwind CSS 4、Vite、純 JavaScript（ES2022+ 模組）、`@vueuse/core`、Heroicons（CDN）、pnpm、Vitest、ESLint + Prettier。
 
-## 快速開始
+## 快速開始（正式 build）
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+- 需要 Node 26 以上（目前的 LTS，見 `package.json` 的 `engines`）；pnpm 版本由 `packageManager`（`pnpm@12.22.0`）鎖定，透過 `corepack enable` 使用。
+- 產出在 `dist/`，是純靜態檔案。`vite.config.js` 設 `base: ''`，資源都用相對路徑，可以放在任何路徑底下。
+- 部署到與 `/record`、`/live` 同一個網域：前端預設用同源路徑讀資料。資料在別的網域時，build 前設定 `VITE_BACK_URL`（見 `.env.example`）。
+
+## 開發與驗證
+
+本機沒有 `/record`、`/live` 的資料，開發時用 Vite 的 reverse proxy 轉到正式站：
 
 ```sh
 pnpm install
-OKTW_LAN_PROXY_TARGET=https://live.oktw.one pnpm dev   # 將 /live 與 /record proxy 到正式站
+OKTW_LAN_PROXY_TARGET=https://live.oktw.one pnpm dev
+```
+
+- `OKTW_LAN_PROXY_TARGET` 有設定時，`vite.config.js` 會把 `/live` 與 `/record` 轉到該網址（`changeOrigin`、跟隨 redirect），瀏覽器看到的是同源請求，不會遇到 CORS。沒設定就不啟用 proxy，`list.json` 讀不到，畫面會顯示錯誤頁。
+- 要在手機上看效果，加 `--host`：`OKTW_LAN_PROXY_TARGET=https://live.oktw.one pnpm dev --host`，再用終端機印出的區網網址開啟。
+- 驗證正式 build 的效果（檔案大小、字型與載入順序）：`pnpm build` 後執行 `OKTW_LAN_PROXY_TARGET=https://live.oktw.one pnpm preview`。`vite preview` 沿用同一組 proxy 設定。
+- proxy 只轉 HTTP。聊天 WebSocket 一律直連正式站 `wss://live.oktw.one/ws`，送訊息測試請看「不可違反的規則」。
+- 送出前的檢查：
+
+```sh
 pnpm lint      # ESLint + 單位檢查（scripts/check-units.js）
 pnpm test      # Vitest
 pnpm build     # 建置 dist/（ES2022）
 pnpm format    # Prettier 格式化 src/ 與 scripts/
 ```
-
-- Node 22 以上（見 `.github/workflows/node.js.yml`）；pnpm 版本由 `package.json` 的 `packageManager`（`pnpm@12.22.0`）鎖定，透過 `corepack enable` 使用。
-- `OKTW_LAN_PROXY_TARGET` 未設定時 Vite 不啟用 proxy（見 `vite.config.js`）。
-- `VITE_BACK_URL` 可覆寫 `/live` 與 `/record` 的來源網域（見 `.env.example`），正式環境不需要。
 
 ## 架構地圖
 
@@ -46,7 +65,7 @@ src/
   modules/player/danmaku/       彈幕圖層（含 reduced-motion 清單）、軌道分配（lanes.js）、輸入列、開關、觀看人數
   util/format.js                秒數（HH:MM:SS）與日期時間格式化
 scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規則（pnpm lint 會跑）
-.github/workflows/node.js.yml   CI：Node 22 + pnpm lint / test / build
+.github/workflows/node.js.yml   CI：Node 26 + pnpm lint / test / build
 ```
 
 ## 不可違反的規則

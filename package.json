@@ -12,6 +12,9 @@
     "format": "prettier --write src/ scripts/"
   },
   "packageManager": "pnpm@12.22.0",
+  "engines": {
+    "node": ">=26"
+  },
   "dependencies": {
     "@vueuse/core": "^15.1.0",
     "vue": "^3.5.47"
