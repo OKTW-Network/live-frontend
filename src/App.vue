@@ -47,13 +47,12 @@ useTitle(() =>
   <AgeRestrictPage v-else-if="!adult" @enter="adult = 1" />
   <AppShell
     v-else
-    v-slot="{ scrollToTop }"
     :streams="streams"
     :selected-streamer="route.streamer"
     :route-key="routeKey"
     :heading="heading"
   >
     <WatchPage v-if="isWatching" :route="route" />
-    <PlaylistView :list="playlist" @top="scrollToTop" />
+    <PlaylistView :list="playlist" />
   </AppShell>
 </template>

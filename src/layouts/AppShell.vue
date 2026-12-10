@@ -1,7 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
-import { Bars3Icon } from '@heroicons/vue/24/outline'
+import { computed, ref, watch } from 'vue'
+import { useMediaQuery, usePreferredReducedMotion, useScroll } from '@vueuse/core'
+import { ArrowUpIcon, Bars3Icon } from '@heroicons/vue/24/outline'
 import HeaderBlock from '@/components/HeaderBlock.vue'
 import StreamerList from '@/components/StreamerList.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -20,7 +20,18 @@ const isDesktop = useMediaQuery('(min-width: 64rem)')
 const drawerOpen = ref(false)
 const main = ref(null)
 
-const scrollToTop = () => main.value?.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+const reducedMotion = usePreferredReducedMotion()
+const scrollToTop = () =>
+  main.value?.scrollTo({ top: 0, behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth' })
+
+// Back-to-top appears once the user is more than one screen down.
+const { y } = useScroll(main)
+const showBackToTop = computed(() => y.value > (main.value?.clientHeight ?? Infinity))
+const backToTop = () => {
+  scrollToTop()
+  // The button disappears at the top; keep keyboard focus somewhere sensible.
+  main.value?.focus({ preventScroll: true })
+}
 
 watch(
   () => props.routeKey,
@@ -65,7 +76,25 @@ watch(
 
     <main ref="main" tabindex="-1" class="min-w-0 overflow-y-auto outline-none">
       <h1 class="sr-only">{{ heading }}</h1>
-      <slot :scroll-to-top="scrollToTop" />
+      <slot />
     </main>
+
+    <Transition
+      enter-from-class="opacity-0 translate-y-xs"
+      leave-to-class="opacity-0 translate-y-xs"
+      enter-active-class="transition duration-200"
+      leave-active-class="transition duration-200"
+    >
+      <UiButton
+        v-if="showBackToTop"
+        variant="outline"
+        size="icon"
+        aria-label="Back to top"
+        class="fixed! right-md bottom-md z-40 size-11! rounded-full! shadow-lg lg:right-lg lg:bottom-lg"
+        @click="backToTop"
+      >
+        <ArrowUpIcon class="size-5" aria-hidden="true" />
+      </UiButton>
+    </Transition>
   </div>
 </template>
