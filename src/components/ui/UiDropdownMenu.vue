@@ -12,6 +12,9 @@ const open = defineModel('open', { type: Boolean, default: false })
 
 const root = ref(null)
 const content = ref(null)
+// Where the menu actually opens: `side` is a preference, flipped when the other side has more room.
+const placedSide = ref(props.side)
+const maxHeight = ref(null)
 
 const items = () => [...(content.value?.querySelectorAll('[role^="menuitem"]') ?? [])]
 const focusTrigger = () => root.value?.querySelector('[aria-haspopup="menu"]')?.focus()
@@ -24,9 +27,38 @@ const toggle = () => (open.value = !open.value)
 
 onClickOutside(root, () => close())
 
+// The area the menu must stay inside: the fullscreen element, else the nearest scrolling
+// ancestor (the app's <main>), else the viewport.
+const boundary = () => {
+  const fullscreen = document.fullscreenElement
+  if (fullscreen?.contains(root.value)) return fullscreen.getBoundingClientRect()
+  for (let el = root.value?.parentElement; el; el = el.parentElement) {
+    if (getComputedStyle(el).overflowY !== 'visible') return el.getBoundingClientRect()
+  }
+  return { top: 0, bottom: window.innerHeight }
+}
+
+const place = () => {
+  if (!root.value || !content.value) return
+  const trigger = root.value.getBoundingClientRect()
+  const area = boundary()
+  const gap = 8
+  const above = trigger.top - area.top - gap
+  const below = area.bottom - trigger.bottom - gap
+  const needed = content.value.scrollHeight
+  const preferred = props.side === 'top' ? above : below
+  const other = props.side === 'top' ? below : above
+  const flip = preferred < needed && other > preferred
+  placedSide.value = flip ? (props.side === 'top' ? 'bottom' : 'top') : props.side
+  maxHeight.value = Math.max(0, flip ? other : preferred)
+}
+
 watch(open, async (isOpen) => {
   if (!isOpen) return
+  placedSide.value = props.side
+  maxHeight.value = null
   await nextTick()
+  place()
   const list = items()
   ;(list.find((el) => el.getAttribute('aria-checked') === 'true') ?? list[0])?.focus()
 })
@@ -79,8 +111,9 @@ const position = {
         ref="content"
         role="menu"
         :aria-label="props.label || undefined"
-        class="absolute z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-        :class="[position[side], align === 'end' ? 'right-0' : 'left-0']"
+        class="absolute z-50 min-w-32 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+        :class="[position[placedSide], align === 'end' ? 'right-0' : 'left-0']"
+        :style="maxHeight === null ? undefined : { maxHeight: `${maxHeight}px` }"
         @keydown="onKeydown"
         @click="onClick"
       >
