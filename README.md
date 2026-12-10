@@ -36,6 +36,7 @@ src/
   layouts/AppShell.vue    桌機側欄 / 手機頂欄 + 抽屜，主捲動區
   pages/WatchPage.vue     播放器 + 彈幕；獨立 chunk，清單頁不會下載
   components/             頁面零件（StreamerList、PlaylistView、RecordCard、AgeRestrictPage…）
+                          PlaylistView 是 virtual list，rowWindow.js 決定要掛載哪些列
   components/ui/          設計系統元件（shadcn/ui 設計語言，自己用 Tailwind 寫）
   modules/player/         播放器：Player.vue + use*.js composables + 子元件
   modules/player/danmaku/ 彈幕圖層、輸入列、開關、觀看人數、軌道分配
@@ -53,6 +54,7 @@ scripts/check-units.js    樣式單位檢查（pnpm lint 會跑）
 - **localStorage key 不能改名**：`adult`、`config_nickname`、`player_volume`、`config_quality`、`danmaku_enabled`。改名會讓回訪使用者的設定歸零、年齡確認重新出現。
 - **聊天 WebSocket 連的是正式站**：開發時送出的訊息真實觀眾看得到。要送訊息測試只在 `#test/live` 做，或在無頭瀏覽器裡用假的 `WebSocket`。
 - **聊天訊息一律用 `chatProtocol.js` 組**（`JSON.stringify`）：不要用字串內插組 JSON，引號會壞掉也能注入欄位。
+- **播放清單是 virtual list**：只掛載目前畫面加上下各一個畫面的列，其餘用上下兩個 spacer 撐出高度（列數 × 量到的列高）。同一列的卡片必須等高，不要在卡片上加 `content-visibility`（畫面外的卡片會回報假高度，量測就錯了）。
 - **播放器熱路徑直接寫 DOM**：`timeupdate` 時進度條與時間文字由 `writeProgressDom` 直接寫入，控制列隱藏時整段跳過。改成響應式綁定會讓 Firefox 播放變卡。
 - **聊天狀態不能經過 Player 的 props**：彈幕相關元件自己呼叫 `useChat()`，以 slot 放進 Player。slot 內容若讀取響應式資料，會被算進 Player 的 render，導致每則訊息都重繪播放器。
 
