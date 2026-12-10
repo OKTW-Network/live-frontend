@@ -1,7 +1,8 @@
 <script setup>
 import UiIcon from '@/components/ui/UiIcon.vue'
-import { computed, ref, watch } from 'vue'
-import { useMediaQuery, usePreferredReducedMotion, useScroll } from '@vueuse/core'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useElementSize, useMediaQuery, usePreferredReducedMotion, useScroll } from '@vueuse/core'
+import { initialHeaderScroll, nextHeaderScroll, showHeader } from './headerScroll.js'
 import HeaderBlock from '@/components/HeaderBlock.vue'
 import StreamerList from '@/components/StreamerList.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -33,14 +34,21 @@ const backToTop = () => {
   main.value?.focus({ preventScroll: true })
 }
 
-// Mobile header: hides while scrolling down through content, returns on any scroll up,
-// near the top, while the drawer is open, or when keyboard focus enters it.
-const headerHidden = ref(false)
-const SCROLL_SLACK = 6
-watch(y, (now, before) => {
-  if (drawerOpen.value || now < 64) headerHidden.value = false
-  else if (now - before > SCROLL_SLACK) headerHidden.value = true
-  else if (before - now > SCROLL_SLACK) headerHidden.value = false
+// Mobile header: the state machine in headerScroll.js, drawn by the scoped styles below.
+// Pages pin content at the top with `top-0 group-[.header-revealed]/shell:top-(--header-h)`.
+const headerRef = ref(null)
+const { height: headerHeight } = useElementSize(headerRef, undefined, { box: 'border-box' })
+const headerScroll = shallowRef(initialHeaderScroll)
+const headerMode = computed(() => headerScroll.value.mode)
+const revealHeader = () => (headerScroll.value = showHeader(headerScroll.value))
+watch(y, (now) => {
+  if (drawerOpen.value) return revealHeader()
+  const el = main.value
+  headerScroll.value = nextHeaderScroll(headerScroll.value, {
+    y: now,
+    max: el.scrollHeight - el.clientHeight,
+    headerHeight: headerHeight.value
+  })
 })
 
 watch(
@@ -67,13 +75,20 @@ watch(
       <StreamerList :streams="streams" :selected-streamer="selectedStreamer" />
     </aside>
 
-    <main ref="main" tabindex="-1" class="min-w-0 overflow-y-auto outline-none">
+    <main
+      ref="main"
+      tabindex="-1"
+      class="group/shell min-w-0 overflow-y-auto outline-none"
+      :class="{ 'header-revealed': headerMode === 'revealed' }"
+      :style="{ '--header-h': `${headerHeight}px` }"
+    >
       <!-- Sticky inside the scroller so it can slide away without leaving a gap. -->
       <header
         v-if="!isDesktop"
-        class="sticky top-0 z-30 flex items-center gap-xs border-b bg-sidebar px-xs py-2xs transition-transform duration-200 motion-reduce:transition-none"
-        :class="{ '-translate-y-full': headerHidden }"
-        @focusin="headerHidden = false"
+        ref="headerRef"
+        class="app-header z-30 flex items-center gap-xs border-b bg-sidebar px-xs py-2xs"
+        :data-state="headerMode"
+        @focusin="revealHeader"
       >
         <UiButton
           variant="ghost"
@@ -113,3 +128,36 @@ watch(
     </Transition>
   </div>
 </template>
+
+<style scoped>
+/* Sticky at -H: scrolls away with the content, then waits just above the viewport. */
+.app-header {
+  position: sticky;
+  top: calc(var(--header-h) * -1);
+  transition: opacity 200ms var(--ease-out-quint);
+}
+/* Fade out in place first, then park it above the viewport (top waits for the fade). */
+.app-header[data-state='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-out-quint),
+    top 0s 200ms;
+}
+.app-header[data-state='revealed'] {
+  top: 0;
+  animation: header-slide-in 200ms var(--ease-out-quint);
+}
+@keyframes header-slide-in {
+  from {
+    translate: 0 -100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-header,
+  .app-header[data-state] {
+    transition: none;
+    animation: none;
+  }
+}
+</style>

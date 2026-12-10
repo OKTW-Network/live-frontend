@@ -44,8 +44,10 @@ const copy = (text) => navigator.clipboard?.writeText(text)
 
 <template>
   <!-- Slot content reads its own state (useChat) so chat traffic does not re-render the player. -->
+  <!-- Phone portrait: pinned at the top, moved below the mobile header while it is slid back in. -->
   <Player
     :key="media?.kind ?? 'none'"
+    class="z-20 transition-[top] duration-200 ease-out-quint motion-reduce:transition-none max-lg:portrait:sticky max-lg:portrait:top-0 max-lg:portrait:group-[.header-revealed]/shell:top-(--header-h)"
     :media="media"
     :start-time="startTime"
     @copy-link="copy(hrefWithoutParams())"

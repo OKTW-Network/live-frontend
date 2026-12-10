@@ -58,6 +58,7 @@ src/
   data/records.js               list.json 解析、排序、建立查詢索引（byName / byStreamer）與直播檢查
   composables/                  全站共用狀態：useMedia（錄影/直播）、useChat（WS）、chatProtocol（frame 編解碼）、usePreferences（localStorage）
   layouts/AppShell.vue          桌機側欄／手機頂欄 + 抽屜（UiSheet）、主捲動區、Skip to content 與回到頂端按鈕
+  layouts/headerScroll.js       手機頂欄捲動狀態機（純函式）：頂端跟內容一起捲、過 75% 高度淡出；往上累積 75% 高度滑入；main 上的 --header-h 與 .header-revealed 供頁面釘住內容（觀看頁的直向手機播放器）
   pages/WatchPage.vue           觀看頁：組裝播放器與彈幕 slot 元件、管理頻道連線與 :t= 起始時間（獨立 chunk）
   components/                   頁面元件：PlaylistView（virtual list）+ rowWindow.js、RecordCard、StreamerList、HeaderBlock、AgeRestrictPage
   components/ui/                設計系統基礎元件（UiButton、UiCard、UiDropdownMenu、UiSheet、UiToast、UiInputGroup…）
