@@ -68,9 +68,21 @@
   }
 }
 
-@theme {
-  --font-sans: 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+/* Geist renders Latin; CJK falls through to system fonts until Noto Sans TC is ready (src/fonts.js). */
+:root {
+  --font-cjk-fallback:
+    'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', system-ui, sans-serif;
+  --font-stack: 'Geist', var(--font-cjk-fallback);
+}
+:root.fonts-ready {
+  --font-stack: 'Geist', 'Noto Sans TC', var(--font-cjk-fallback);
+}
 
+@theme inline {
+  --font-sans: var(--font-stack);
+}
+
+@theme {
   --text-heading: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
   --text-heading--line-height: 1.4;
   --text-title: clamp(1.25rem, 1rem + 1vw, 1.75rem);

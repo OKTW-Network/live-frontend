@@ -49,6 +49,7 @@ scripts/check-units.js    樣式單位檢查（pnpm lint 會跑）
 
 - **網址格式不能改**：`#<streamer>`、`#<streamer>/live`、`#<streamer>/<file>[:key=value…]`（例如 `:t=120`）。外面已經有大量分享連結。`migrateLegacyHash` 的舊網址轉換規則只能新增，不能刪。
 - **hls.js 與字型走 CDN**（`index.html`）：原站流量要付費，CDN 不用。打包進 bundle 的每個位元組都算原站流量；新增依賴前先量 gzip 大小並寫在 PR 裡。
+- **英文字型阻擋渲染、中文字型不阻擋**：Geist 很小，它的 CSS 直接寫在 `index.html`。Noto Sans TC 很大，由 `src/fonts.js` 在首次繪製後才載入，載完畫面上用到的切片再加上 `html.fonts-ready`，一次換掉字型（之前中文用系統字型）。不要把 Noto Sans TC 改回 `index.html` 的 `<link>`。
 - **localStorage key 不能改名**：`adult`、`config_nickname`、`player_volume`、`config_quality`、`danmaku_enabled`。改名會讓回訪使用者的設定歸零、年齡確認重新出現。
 - **聊天 WebSocket 連的是正式站**：開發時送出的訊息真實觀眾看得到。要送訊息測試只在 `#test/live` 做，或在無頭瀏覽器裡用假的 `WebSocket`。
 - **聊天訊息一律用 `chatProtocol.js` 組**（`JSON.stringify`）：不要用字串內插組 JSON，引號會壞掉也能注入欄位。
