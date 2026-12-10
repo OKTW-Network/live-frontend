@@ -1,0 +1,94 @@
+<script setup>
+import { nextTick, ref, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
+
+// shadcn/ui DropdownMenu look. The trigger slot receives `toggle` and the ARIA attrs to bind.
+const props = defineProps({
+  side: { type: String, default: 'bottom' },
+  align: { type: String, default: 'end' },
+  label: { type: String, default: '' }
+})
+const open = defineModel('open', { type: Boolean, default: false })
+
+const root = ref(null)
+const content = ref(null)
+
+const items = () => [...(content.value?.querySelectorAll('[role^="menuitem"]') ?? [])]
+const focusTrigger = () => root.value?.querySelector('[aria-haspopup="menu"]')?.focus()
+
+const close = (returnFocus = false) => {
+  open.value = false
+  if (returnFocus) focusTrigger()
+}
+const toggle = () => (open.value = !open.value)
+
+onClickOutside(root, () => close())
+
+watch(open, async (isOpen) => {
+  if (!isOpen) return
+  await nextTick()
+  const list = items()
+  ;(list.find((el) => el.getAttribute('aria-checked') === 'true') ?? list[0])?.focus()
+})
+
+const onKeydown = (event) => {
+  // Keys inside the menu must not reach the player's document-level shortcuts.
+  event.stopPropagation()
+  const list = items()
+  const index = list.indexOf(document.activeElement)
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    list[(index + 1) % list.length]?.focus()
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    list[(index - 1 + list.length) % list.length]?.focus()
+  } else if (event.key === 'Escape') {
+    event.preventDefault()
+    close(true)
+  } else if (event.key === 'Tab') {
+    close()
+  }
+}
+
+const onClick = (event) => {
+  if (event.target.closest('[role^="menuitem"]')) close(true)
+}
+
+const position = {
+  top: 'bottom-full mb-2xs',
+  bottom: 'top-full mt-2xs'
+}
+</script>
+
+<template>
+  <div ref="root" class="relative inline-flex">
+    <slot
+      name="trigger"
+      :open="open"
+      :toggle="toggle"
+      :attrs="{ 'aria-haspopup': 'menu', 'aria-expanded': open }"
+    />
+    <Transition
+      enter-from-class="opacity-0 scale-95"
+      leave-to-class="opacity-0 scale-95"
+      enter-active-class="transition duration-100"
+      leave-active-class="transition duration-75"
+    >
+      <div
+        v-if="open"
+        ref="content"
+        role="menu"
+        :aria-label="props.label || undefined"
+        class="absolute z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+        :class="[position[side], align === 'end' ? 'right-0' : 'left-0']"
+        @keydown="onKeydown"
+        @click="onClick"
+      >
+        <div v-if="label" class="px-xs py-1.5 text-sm font-medium text-muted-foreground">
+          {{ label }}
+        </div>
+        <slot />
+      </div>
+    </Transition>
+  </div>
+</template>
