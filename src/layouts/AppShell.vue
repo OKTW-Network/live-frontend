@@ -11,7 +11,9 @@ const props = defineProps({
   streams: { type: Array, required: true },
   selectedStreamer: { type: String, default: '' },
   // Changes on every navigation; used to close the drawer and reset scroll.
-  routeKey: { type: String, default: '' }
+  routeKey: { type: String, default: '' },
+  // Page heading for assistive tech (the visual design has no heading).
+  heading: { type: String, required: true }
 })
 
 const isDesktop = useMediaQuery('(min-width: 64rem)')
@@ -31,7 +33,15 @@ watch(
 
 <template>
   <div class="grid h-dvh grid-rows-[auto_1fr] lg:grid-cols-[13%_1fr] lg:grid-rows-1">
-    <aside v-if="isDesktop" class="overflow-y-auto border-r bg-sidebar">
+    <!-- Hash routing owns location.hash, so the skip link focuses <main> instead of linking to #main. -->
+    <UiButton
+      class="fixed! top-xs left-xs z-50 -translate-y-[200%] focus-visible:translate-y-0"
+      @click="main?.focus()"
+    >
+      Skip to content
+    </UiButton>
+
+    <aside v-if="isDesktop" class="overflow-y-auto border-r bg-sidebar" aria-label="Sidebar">
       <HeaderBlock />
       <StreamerList :streams="streams" :selected-streamer="selectedStreamer" />
     </aside>
@@ -41,6 +51,7 @@ watch(
         variant="ghost"
         size="icon"
         aria-label="Open streamer list"
+        :aria-expanded="drawerOpen"
         @click="drawerOpen = true"
       >
         <Bars3Icon class="size-5" />
@@ -52,7 +63,8 @@ watch(
       </UiSheet>
     </header>
 
-    <main ref="main" class="min-w-0 overflow-y-auto">
+    <main ref="main" tabindex="-1" class="min-w-0 overflow-y-auto outline-none">
+      <h1 class="sr-only">{{ heading }}</h1>
       <slot :scroll-to-top="scrollToTop" />
     </main>
   </div>

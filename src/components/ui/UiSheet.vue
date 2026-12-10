@@ -8,10 +8,16 @@ const open = defineModel('open', { type: Boolean, default: false })
 
 const panel = ref(null)
 const scrollLock = useScrollLock(document.body)
+let returnFocusTo = null
 
 watch(open, async (isOpen) => {
   scrollLock.value = isOpen
-  if (!isOpen) return
+  if (!isOpen) {
+    returnFocusTo?.focus()
+    returnFocusTo = null
+    return
+  }
+  returnFocusTo = document.activeElement
   await nextTick()
   panel.value?.focus()
 })
@@ -19,6 +25,23 @@ watch(open, async (isOpen) => {
 onKeyStroke('Escape', () => {
   if (open.value) open.value = false
 })
+
+// Modal dialog: keep Tab inside the panel.
+const trapTab = (event) => {
+  if (event.key !== 'Tab') return
+  const focusables = [...panel.value.querySelectorAll('a[href], button:not([disabled]), input')]
+  if (focusables.length === 0) return
+  const first = focusables[0]
+  const last = focusables.at(-1)
+  const active = document.activeElement
+  if (event.shiftKey && (active === first || active === panel.value)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 </script>
 
 <template>
@@ -45,6 +68,7 @@ onKeyStroke('Escape', () => {
         :aria-label="label"
         tabindex="-1"
         class="fixed inset-y-0 left-0 z-50 flex h-full w-3/4 max-w-80 flex-col overflow-y-auto border-r bg-sidebar shadow-lg outline-none"
+        @keydown="trapTab"
       >
         <slot />
       </div>

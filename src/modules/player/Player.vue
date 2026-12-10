@@ -74,7 +74,10 @@ const clampTime = (t) => {
 }
 
 const writeProgressDom = (t) => {
-  if (progressRef.value) progressRef.value.value = String(t)
+  if (progressRef.value) {
+    progressRef.value.value = String(t)
+    progressRef.value.setAttribute('aria-valuetext', formatClock(t))
+  }
   if (timeTextRef.value) timeTextRef.value.textContent = formatClock(t)
 }
 
@@ -92,7 +95,11 @@ const syncCurrentTime = () => {
 }
 
 const autoHide = useAutoHide(containerRef, {
-  canHide: () => openMenu.value === null && !isTyping.value,
+  // Stay visible while a menu is open, while typing, or while keyboard focus is on a control.
+  canHide: () =>
+    openMenu.value === null &&
+    !isTyping.value &&
+    !containerRef.value?.querySelector(':focus-visible'),
   onShow: syncCurrentTime
 })
 
@@ -108,6 +115,14 @@ const withPointer = (event, action) => {
   if (!event.isPrimary || event.button !== 0) return
   event.preventDefault()
   onPointerActivity(event)
+  action()
+}
+
+// Pointer handlers run on pointerup; keyboard activation (Enter/Space) arrives as a click with detail 0.
+const activate = (event, action) => {
+  if (event.type !== 'click') return withPointer(event, action)
+  if (event.detail !== 0) return
+  autoHide.show()
   action()
 }
 
@@ -266,8 +281,9 @@ const onVideoError = (event) => {
 const publishedText = computed(() =>
   props.media?.publishedAt ? formatDateTime(props.media.publishedAt) : ''
 )
+// Opacity only (not visibility): hidden controls stay in the accessibility tree, and focusing one shows the bar.
 const hidable =
-  'transition-[opacity,visibility] duration-200 group-[.auto-hidden]/player:pointer-events-none group-[.auto-hidden]/player:invisible group-[.auto-hidden]/player:opacity-0'
+  'transition-opacity duration-200 group-[.auto-hidden]/player:pointer-events-none group-[.auto-hidden]/player:opacity-0'
 </script>
 
 <template>
@@ -282,6 +298,7 @@ const hidable =
       <video
         ref="videoRef"
         crossorigin="anonymous"
+        :aria-label="media?.title"
         class="block w-full transform-gpu"
         :src="media?.kind === 'live' ? undefined : media?.src"
         @timeupdate="syncCurrentTime"
@@ -322,7 +339,8 @@ const hidable =
           type="button"
           class="grid size-[2.25rem] place-items-center rounded-full bg-black/40 md:size-[5.625rem]"
           :aria-label="isPaused ? 'Play' : 'Pause'"
-          @pointerup="withPointer($event, togglePlay)"
+          @pointerup="activate($event, togglePlay)"
+          @click="activate($event, togglePlay)"
         >
           <PlayIcon v-if="isPaused" class="size-3/4 drop-shadow" />
           <PauseIcon v-else class="size-3/4 drop-shadow" />
@@ -339,7 +357,7 @@ const hidable =
         <div class="flex items-start justify-between gap-md">
           <div class="min-w-0">
             <div class="flex items-center gap-xs">
-              <span class="truncate text-heading font-medium">{{ media.title }}</span>
+              <h2 class="truncate text-heading font-medium">{{ media.title }}</h2>
               <slot name="title-extra" />
             </div>
             <UiBadge v-if="media.kind === 'live'" variant="live">Live</UiBadge>
@@ -398,7 +416,8 @@ const hidable =
               type="button"
               class="player-button"
               :aria-label="isPaused ? 'Play' : 'Pause'"
-              @pointerup="withPointer($event, togglePlay)"
+              @pointerup="activate($event, togglePlay)"
+              @click="activate($event, togglePlay)"
             >
               <PlayIcon v-if="isPaused" class="size-5 md:size-6" />
               <PauseIcon v-else class="size-5 md:size-6" />
@@ -409,8 +428,8 @@ const hidable =
               :is-muted="isMuted"
               :max="maxVolume"
               @update:volume="setVolume"
-              @toggle-mute="withPointer($event, toggleMute)"
-              @reset="withPointer($event, resetVolume)"
+              @toggle-mute="activate($event, toggleMute)"
+              @reset="activate($event, resetVolume)"
               @wheel="onVolumeWheel"
             />
             <span class="text-sm whitespace-nowrap tabular-nums">
@@ -426,8 +445,8 @@ const hidable =
               :is-muted="isMuted"
               :max="maxVolume"
               @update:volume="setVolume"
-              @toggle-mute="withPointer($event, toggleMute)"
-              @reset="withPointer($event, resetVolume)"
+              @toggle-mute="activate($event, toggleMute)"
+              @reset="activate($event, resetVolume)"
               @wheel="onVolumeWheel"
             />
             <slot name="actions" />
@@ -491,7 +510,8 @@ const hidable =
               type="button"
               class="player-button"
               :aria-label="isFullscreen ? 'Exit fullscreen' : 'Fullscreen'"
-              @pointerup="withPointer($event, toggleFullscreen)"
+              @pointerup="activate($event, toggleFullscreen)"
+              @click="activate($event, toggleFullscreen)"
             >
               <ArrowsPointingInIcon v-if="isFullscreen" class="size-5 md:size-6" />
               <ArrowsPointingOutIcon v-else class="size-5 md:size-6" />

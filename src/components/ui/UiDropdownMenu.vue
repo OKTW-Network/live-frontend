@@ -84,7 +84,11 @@ const position = {
         @keydown="onKeydown"
         @click="onClick"
       >
-        <div v-if="label" class="px-xs py-1.5 text-sm font-medium text-muted-foreground">
+        <div
+          v-if="label"
+          aria-hidden="true"
+          class="px-xs py-1.5 text-sm font-medium text-muted-foreground"
+        >
           {{ label }}
         </div>
         <slot />

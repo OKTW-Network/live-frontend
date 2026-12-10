@@ -19,6 +19,7 @@ defineEmits(['toggle-mute', 'reset', 'wheel'])
       class="player-button"
       :aria-label="isMuted ? 'Unmute' : 'Mute'"
       @pointerup="$emit('toggle-mute', $event)"
+      @click="$emit('toggle-mute', $event)"
     >
       <SpeakerXMarkIcon v-if="isMuted || volume === 0" class="size-5 md:size-6" />
       <!-- Heroicons has one "speaker on" icon: low volume is shown dimmer, boost is shown red. -->
@@ -36,13 +37,16 @@ defineEmits(['toggle-mute', 'reset', 'wheel'])
       step="any"
       list="volume-markers"
       aria-label="Volume"
+      :aria-valuetext="`${Math.round(convertVolume(volume))}%`"
     />
     <datalist id="volume-markers"><option value="100"></option></datalist>
     <button
       type="button"
       class="hidden min-w-[3rem] text-sm tabular-nums md:block"
       title="按一下重置音量"
+      :aria-label="`Reset volume (now ${Math.round(convertVolume(volume))}%)`"
       @pointerup="$emit('reset', $event)"
+      @click="$emit('reset', $event)"
     >
       {{ Math.round(convertVolume(volume)) }}%
     </button>

@@ -5,7 +5,8 @@ defineEmits(['enter'])
 </script>
 
 <template>
-  <div class="mx-auto flex h-dvh w-full max-w-[36rem] flex-col justify-center gap-xs p-md">
+  <main class="mx-auto flex h-dvh w-full max-w-[36rem] flex-col justify-center gap-xs p-md">
+    <h1 class="sr-only">Adults only (18+)</h1>
     <svg
       class="mx-auto mb-lg w-[12rem] fill-current"
       viewBox="0 0 472.41 320.9"
@@ -27,5 +28,5 @@ defineEmits(['enter'])
       <span class="text-heading">進入 Enter</span>
     </UiButton>
     <UiButton variant="outline" class="w-full" disabled>離開 Leave</UiButton>
-  </div>
+  </main>
 </template>

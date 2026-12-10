@@ -1,5 +1,6 @@
 <script setup>
 import { computed, defineAsyncComponent, watch } from 'vue'
+import { useTitle } from '@vueuse/core'
 import AppShell from './layouts/AppShell.vue'
 import AgeRestrictPage from './components/AgeRestrictPage.vue'
 import PlaylistView from './components/PlaylistView.vue'
@@ -29,6 +30,16 @@ const playlist = computed(() =>
 )
 
 const routeKey = computed(() => `${route.value.streamer}/${route.value.file ?? ''}`)
+
+const heading = computed(() => {
+  const { streamer, isLive } = route.value
+  if (!streamer) return 'All recordings'
+  if (!isWatching.value) return `${streamer}: recordings`
+  return isLive ? `${streamer}: live` : `${streamer}: recording`
+})
+useTitle(() =>
+  route.value.streamer ? `${heading.value} · OKTW Live Records` : 'OKTW Live Records'
+)
 </script>
 
 <template>
@@ -40,6 +51,7 @@ const routeKey = computed(() => `${route.value.streamer}/${route.value.file ?? '
     :streams="streams"
     :selected-streamer="route.streamer"
     :route-key="routeKey"
+    :heading="heading"
   >
     <WatchPage v-if="isWatching" :route="route" />
     <PlaylistView :list="playlist" @top="scrollToTop" />

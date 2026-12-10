@@ -17,13 +17,21 @@ const isLoaded = ref(false)
 const onError = () => {
   if (formats.value.length > 0) formats.value = formats.value.slice(1)
 }
+
+// Explicit name: content-visibility:auto leaves off-screen cards unrendered, so their text gives no name.
+const label = computed(() =>
+  props.media.isLive
+    ? `${props.media.streamer}, live now`
+    : `${props.media.streamer}, ${formatClock(props.media.duration)}, ${formatDateTime(props.media.publishTime)}`
+)
 </script>
 
 <template>
   <UiCard
     as="a"
     :href="`#${media.streamer}/${media.slug}`"
-    class="transition-colors [contain-intrinsic-size:auto_16rem] [content-visibility:auto] hover:bg-accent/50"
+    :aria-label="label"
+    class="transition-[color,background-color,box-shadow] outline-none [contain-intrinsic-size:auto_16rem] [content-visibility:auto] hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
   >
     <div class="relative aspect-video bg-muted">
       <UiSkeleton v-if="!isLoaded && formats.length > 0" class="absolute inset-0 rounded-none" />

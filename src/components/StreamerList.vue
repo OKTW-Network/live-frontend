@@ -33,10 +33,10 @@ defineProps({
       <VideoCameraIcon
         class="size-5"
         :class="stream.isLive ? 'text-live' : 'text-muted-foreground'"
-        :aria-label="stream.isLive ? 'Live' : undefined"
-        :aria-hidden="stream.isLive ? undefined : 'true'"
+        aria-hidden="true"
       />
       <span class="truncate text-[0.9375rem]">{{ stream.streamer }}</span>
+      <span v-if="stream.isLive" class="sr-only">(live)</span>
     </UiButton>
   </nav>
 </template>
