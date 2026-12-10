@@ -121,6 +121,16 @@
   --spacing-2xl: var(--space-2xl);
 }
 
+@layer components {
+  /* Player chrome sits on video, so it is always light-on-dark regardless of the theme. */
+  .player-button {
+    @apply grid size-[1.875rem] shrink-0 place-items-center rounded-md text-white outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white/50;
+  }
+  .player-slider {
+    @apply cursor-pointer accent-white;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

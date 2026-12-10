@@ -24,11 +24,11 @@ export function findViolations(source) {
         problems.push(`${at}: px in ${prefix}-[${value}]`)
     }
 
-    for (const [, property, value] of line.matchAll(
+    // Arbitrary values were checked above; blank them so `variant:utility-[…]` is not read as CSS.
+    const bare = line.replace(/\[[^\]]*\]/g, '[]')
+    for (const [, property, value] of bare.matchAll(
       /(?:^|[;{\s"'])(-{0,2}[a-z][a-z-]*)\s*:\s*([^;{}"']+)/g
     )) {
-      // `variant:utility-[…]` in a class list is not a CSS declaration; the arbitrary-value check covers it.
-      if (/^[\w-]*\[/.test(value)) continue
       if (PX.test(value) && !PX_OK_PROPERTY.test(property))
         problems.push(`${at}: px in ${property}`)
     }
