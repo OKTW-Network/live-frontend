@@ -30,6 +30,7 @@ defineOptions({ name: 'MediaPlayer' })
 /**
  * Slots:
  * - `overlay`: drawn over the video inside the fullscreen element (danmaku layer)
+ * - `title-extra`: next to the title in the top bar (viewer count)
  * - `actions`: extra buttons at the start of the bottom-right control group
  * - `footer`: below the video, still inside the fullscreen element (danmaku input)
  * Pass slot content that reads its own state; reactive props in slot content re-render the player.

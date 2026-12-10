@@ -1,6 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onUnmounted, watch } from 'vue'
 import { Player } from '@/modules/player'
+import DanmakuInput from '@/modules/player/danmaku/DanmakuInput.vue'
+import DanmakuLayer from '@/modules/player/danmaku/DanmakuLayer.vue'
+import DanmakuToggle from '@/modules/player/danmaku/DanmakuToggle.vue'
+import ViewerCount from '@/modules/player/danmaku/ViewerCount.vue'
+import { useChat } from '@/composables/useChat.js'
 import { useMedia } from '@/composables/useMedia.js'
 import { useHashRoute } from '@/route/useHashRoute.js'
 
@@ -8,6 +13,7 @@ const props = defineProps({ route: { type: Object, required: true } })
 
 const { index } = useMedia()
 const { hrefWithParams, hrefWithoutParams } = useHashRoute()
+const { connect, disconnect } = useChat()
 
 // Depends only on the target file and the index, so chat traffic never recreates it.
 const targetFilename = computed(() => props.route.targetFilename)
@@ -22,6 +28,10 @@ const media = computed(() => {
   }
 })
 
+// One chat channel per media file, as before (e.g. `cute_panda.m3u8`, `cute_panda-1698758357.mp4`).
+watch(targetFilename, (name) => name && connect(name), { immediate: true })
+onUnmounted(disconnect)
+
 const startTime = computed(() => {
   const value = props.route.params.t
   if (value === undefined || value === '') return undefined
@@ -33,11 +43,17 @@ const copy = (text) => navigator.clipboard?.writeText(text)
 </script>
 
 <template>
+  <!-- Slot content reads its own state (useChat) so chat traffic does not re-render the player. -->
   <Player
     :key="media?.kind ?? 'none'"
     :media="media"
     :start-time="startTime"
     @copy-link="copy(hrefWithoutParams())"
     @copy-time-link="(t) => copy(hrefWithParams({ t: Math.floor(t) }))"
-  />
+  >
+    <template #overlay><DanmakuLayer /></template>
+    <template #title-extra><ViewerCount /></template>
+    <template #actions><DanmakuToggle /></template>
+    <template #footer><DanmakuInput /></template>
+  </Player>
 </template>

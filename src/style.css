@@ -78,7 +78,7 @@
   --text-display: clamp(1.75rem, 1.2rem + 2.5vw, 3rem);
   --text-display--line-height: 1.1;
   /* Scales with the player width (the player is an inline-size container). */
-  --text-danmaku: clamp(0.875rem, 2.5cqi, 1.75rem);
+  --text-danmaku: clamp(0.875rem, 2cqi, 1.5rem);
   --text-danmaku--line-height: 1.4;
 }
 
