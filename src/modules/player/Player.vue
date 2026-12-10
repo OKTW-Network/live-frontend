@@ -1,7 +1,7 @@
 <script setup>
 import UiIcon from '@/components/ui/UiIcon.vue'
 import { computed, ref, toRef, watch } from 'vue'
-import { useDebounceFn, useEventListener, useResizeObserver } from '@vueuse/core'
+import { useDebounceFn, useEventListener } from '@vueuse/core'
 
 import ActionToast from './components/ActionToast.vue'
 import VolumeControl from './components/VolumeControl.vue'
@@ -25,7 +25,8 @@ defineOptions({ name: 'MediaPlayer' })
  * - `overlay`: drawn over the video inside the fullscreen element (danmaku layer)
  * - `title-extra`: next to the title in the top bar (viewer count)
  * - `actions`: extra buttons at the start of the bottom-right control group
- * - `footer`: below the video, still inside the fullscreen element (danmaku input)
+ * - `controls`: inside the control bar, between the button groups on a wide player and on its own
+ *   row under them on a narrow one (danmaku input)
  * Pass slot content that reads its own state; reactive props in slot content re-render the player.
  */
 const props = defineProps({
@@ -40,13 +41,6 @@ const videoRef = ref(null)
 const toastRef = ref(null)
 const progressRef = ref(null)
 const timeTextRef = ref(null)
-const footerRef = ref(null)
-
-// The footer (danmaku input) always sits right under the controls. In fullscreen it overlays the
-// bottom edge of the video, so the control bar is lifted by the footer's height (0 when empty).
-useResizeObserver(footerRef, ([entry]) => {
-  containerRef.value?.style.setProperty('--footer-h', `${entry.target.offsetHeight}px`)
-})
 
 const notify = (type, text) => toastRef.value?.show(type, text)
 
@@ -401,8 +395,8 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       <!-- Bottom bar: progress and controls -->
       <div
         v-if="media"
-        class="absolute inset-x-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
-        :class="[hidable, isFullscreen ? 'bottom-(--footer-h)' : 'bottom-0']"
+        class="absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
+        :class="hidable"
         @pointerup="onPointerActivity"
       >
         <input
@@ -416,7 +410,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
           aria-label="Seek"
           @input="onSeekInput"
         />
-        <div class="flex items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-x-sm gap-y-xs">
           <div class="flex min-w-0 items-center gap-sm">
             <button
               v-if="!isTouchMode"
@@ -443,6 +437,14 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
               <span ref="timeTextRef">00:00:00</span>
               <span v-if="Number.isFinite(duration)"> / {{ formatClock(duration) }}</span>
             </span>
+          </div>
+
+          <!-- Wide: fills the gap between the groups. Narrow: wraps to a full-width row below them.
+               `empty:` drops it when the slot renders nothing (only a v-if comment). -->
+          <div
+            class="order-last min-w-0 basis-full empty:hidden @3xl:order-none @3xl:flex-1 @3xl:basis-0"
+          >
+            <slot name="controls" />
           </div>
 
           <div class="flex items-center gap-2xs">
@@ -537,14 +539,6 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
           @input="onSeekInput"
         />
       </div>
-    </div>
-
-    <!-- Under the controls in both modes; in fullscreen it overlays the video and hides with the chrome. -->
-    <div
-      ref="footerRef"
-      :class="isFullscreen ? ['absolute inset-x-0 bottom-0 z-20 bg-black/90', hidable] : ''"
-    >
-      <slot name="footer" />
     </div>
   </div>
 </template>

@@ -28,34 +28,30 @@ const onKeydown = (event) => {
 </script>
 
 <template>
-  <!-- In fullscreen the player lays this under its controls on a dark band, so it goes light-on-dark. -->
-  <div
+  <!-- Lives in the player's dark control bar: light-on-dark, button height. `!` beats UiInputGroup's own surface. -->
+  <UiInputGroup
     v-if="danmakuEnabled"
-    class="border-b bg-background p-xs text-foreground [.player:fullscreen_&]:border-0 [.player:fullscreen_&]:bg-transparent [.player:fullscreen_&]:px-md [.player:fullscreen_&]:text-white"
+    :disabled="!ready"
+    class="h-[1.875rem]! border-white/20! bg-black/45! backdrop-blur-md"
   >
-    <UiInputGroup
+    <UiInput
+      v-model="name"
+      addon
+      class="border-white/20! bg-white/10! placeholder:text-white/60!"
+      aria-label="Nickname"
+      placeholder="Nickname"
       :disabled="!ready"
-      class="[.player:fullscreen_&]:border-white/20 [.player:fullscreen_&]:bg-black/45 [.player:fullscreen_&]:backdrop-blur-md"
-    >
-      <UiInput
-        v-model="name"
-        addon
-        class="[.player:fullscreen_&]:border-white/20 [.player:fullscreen_&]:bg-white/10 [.player:fullscreen_&]:placeholder:text-white/60"
-        aria-label="Nickname"
-        placeholder="Nickname"
-        :disabled="!ready"
-        @blur="commitName"
-        @keydown.enter="$event.target.blur()"
-      />
-      <UiInput
-        v-model="message"
-        class="[.player:fullscreen_&]:placeholder:text-white/60"
-        aria-label="Danmaku message"
-        :placeholder="ready ? '發送彈幕… Enter 送出' : '連線中…'"
-        :disabled="!ready"
-        enterkeyhint="send"
-        @keydown="onKeydown"
-      />
-    </UiInputGroup>
-  </div>
+      @blur="commitName"
+      @keydown.enter="$event.target.blur()"
+    />
+    <UiInput
+      v-model="message"
+      class="placeholder:text-white/60!"
+      aria-label="Danmaku message"
+      :placeholder="ready ? '發送彈幕… Enter 送出' : '連線中…'"
+      :disabled="!ready"
+      enterkeyhint="send"
+      @keydown="onKeydown"
+    />
+  </UiInputGroup>
 </template>

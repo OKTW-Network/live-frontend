@@ -54,6 +54,6 @@ const copy = (text) => navigator.clipboard?.writeText(text)
     <template #overlay><DanmakuLayer /></template>
     <template #title-extra><ViewerCount /></template>
     <template #actions><DanmakuToggle /></template>
-    <template #footer><DanmakuInput /></template>
+    <template #controls><DanmakuInput /></template>
   </Player>
 </template>

@@ -79,7 +79,7 @@ scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規�
 - **聊天 WebSocket 連的是正式站**（`wss://live.oktw.one/ws`）：開發時送出的訊息真實觀眾看得到。測試送訊息只在 `#test/live` 做，或在無頭瀏覽器替換 `WebSocket`。
 - **聊天訊息一律用 `chatProtocol.js` 組**（`JSON.stringify`）：不要用字串內插組 JSON，引號會壞掉也能注入欄位。
 - **播放器熱路徑直接寫 DOM**（`src/modules/player/Player.vue`）：`timeupdate` / `seeking` 時進度條值、`aria-valuetext` 與時間文字由 `writeProgressDom` 直接寫入，控制列隱藏且未拖曳時整段跳過。改成響應式綁定會讓 Firefox 播放卡頓。
-- **聊天狀態不能經過 Player 的 props**（`WatchPage.vue`、`Player.vue`）：彈幕元件各自呼叫 `useChat()`，透過 `#overlay`、`#title-extra`、`#actions`、`#footer` slot 放進 `Player`。slot 內容若在父層讀取響應式資料會算進 `Player` 的 render，導致每則訊息都重繪播放器。
+- **聊天狀態不能經過 Player 的 props**（`WatchPage.vue`、`Player.vue`）：彈幕元件各自呼叫 `useChat()`，透過 `#overlay`、`#title-extra`、`#actions`、`#controls` slot 放進 `Player`。slot 內容若在父層讀取響應式資料會算進 `Player` 的 render，導致每則訊息都重繪播放器。
 - **播放清單是 virtual list**（`PlaylistView.vue`、`rowWindow.js`）：只掛載目前畫面加上下各一個畫面（`overscan = 1`）的列，其餘用上下兩個 spacer（列數 × 量測列高 − row gap）撐出高度，容器設 `[overflow-anchor:none]`。同一列卡片必須等高，不要在卡片加 `content-visibility`（畫面外的卡片會回報假高度，量測會錯）。
 
 ## 樣式規則
