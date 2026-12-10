@@ -50,7 +50,8 @@ const { changeQuality, currentQuality, isError, qualityList } = useHlsPlayback(
 )
 
 // ---- Media state -----------------------------------------------------------
-const isTouchMode = ref(false)
+// Phones start in touch mode, so the very first tap already falls through the bars to the video.
+const isTouchMode = ref(window.matchMedia('(pointer: coarse)').matches)
 const isVideoError = ref(false)
 const isBuffering = ref(false)
 const isPaused = ref(true)
@@ -290,6 +291,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
   <div
     ref="containerRef"
     class="player group/player relative flex w-full flex-col bg-black text-white"
+    :class="{ 'touch-mode': isTouchMode }"
     @pointermove="onPointerActivity"
     @focusin="onFocusChange"
     @focusout="onFocusChange"
@@ -351,7 +353,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       <!-- Top bar: title, live state, share -->
       <div
         v-if="media"
-        class="absolute inset-x-0 top-0 bg-linear-to-b from-black/90 via-black/10 to-transparent px-md pt-sm pb-xl"
+        class="chrome-bar absolute inset-x-0 top-0 bg-linear-to-b from-black/90 via-black/10 to-transparent px-md pt-sm pb-xl"
         :class="hidable"
         @pointerup="onPointerActivity"
       >
@@ -395,7 +397,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       <!-- Bottom bar: progress and controls -->
       <div
         v-if="media"
-        class="absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
+        class="chrome-bar absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
         :class="hidable"
         @pointerup="onPointerActivity"
       >
@@ -554,6 +556,14 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
 }
 .player:fullscreen video {
   height: 100%;
+}
+/* Touch: the bars cover most of a phone-sized video, so only their controls take taps;
+   the rest falls through to the video for side double-tap seeking. */
+.player.touch-mode .chrome-bar {
+  pointer-events: none;
+}
+.player.touch-mode:not(.auto-hidden) .chrome-bar :deep(:is(button, input, [role='menu'])) {
+  pointer-events: auto;
 }
 .player.auto-hidden,
 .player.auto-hidden * {
