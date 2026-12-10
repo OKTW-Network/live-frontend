@@ -3,8 +3,11 @@ import { ref, watch } from 'vue'
 import UiInputGroup from '@/components/ui/UiInputGroup.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import { useChat } from '@/composables/useChat.js'
+import { usePreferences } from '@/composables/usePreferences.js'
 
 const { ready, nickname, setNickname, sendMessage } = useChat()
+// Turning danmaku off hides its input too.
+const { danmakuEnabled } = usePreferences()
 
 const name = ref(nickname.value)
 watch(nickname, (value) => (name.value = value))
@@ -25,8 +28,9 @@ const onKeydown = (event) => {
 </script>
 
 <template>
-  <!-- In fullscreen the player floats this over the video, so it turns into a translucent dark bar. -->
+  <!-- In fullscreen the player lays this under its controls on a dark band, so it goes light-on-dark. -->
   <div
+    v-if="danmakuEnabled"
     class="border-b bg-background p-xs text-foreground [.player:fullscreen_&]:border-0 [.player:fullscreen_&]:bg-transparent [.player:fullscreen_&]:px-md [.player:fullscreen_&]:text-white"
   >
     <UiInputGroup
