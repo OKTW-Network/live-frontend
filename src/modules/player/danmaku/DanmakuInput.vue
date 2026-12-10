@@ -25,11 +25,18 @@ const onKeydown = (event) => {
 </script>
 
 <template>
-  <div class="border-b bg-background p-xs text-foreground">
-    <UiInputGroup :disabled="!ready">
+  <!-- In fullscreen the player floats this over the video, so it turns into a translucent dark bar. -->
+  <div
+    class="border-b bg-background p-xs text-foreground [.player:fullscreen_&]:border-0 [.player:fullscreen_&]:bg-transparent [.player:fullscreen_&]:px-md [.player:fullscreen_&]:text-white"
+  >
+    <UiInputGroup
+      :disabled="!ready"
+      class="[.player:fullscreen_&]:border-white/20 [.player:fullscreen_&]:bg-black/45 [.player:fullscreen_&]:backdrop-blur-md"
+    >
       <UiInput
         v-model="name"
         addon
+        class="[.player:fullscreen_&]:border-white/20 [.player:fullscreen_&]:bg-white/10 [.player:fullscreen_&]:placeholder:text-white/60"
         aria-label="Nickname"
         placeholder="Nickname"
         :disabled="!ready"
@@ -38,6 +45,7 @@ const onKeydown = (event) => {
       />
       <UiInput
         v-model="message"
+        class="[.player:fullscreen_&]:placeholder:text-white/60"
         aria-label="Danmaku message"
         :placeholder="ready ? '發送彈幕… Enter 送出' : '連線中…'"
         :disabled="!ready"

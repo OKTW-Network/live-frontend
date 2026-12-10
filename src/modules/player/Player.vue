@@ -1,7 +1,7 @@
 <script setup>
 import UiIcon from '@/components/ui/UiIcon.vue'
 import { computed, ref, toRef, watch } from 'vue'
-import { useDebounceFn, useEventListener } from '@vueuse/core'
+import { useDebounceFn, useEventListener, useResizeObserver } from '@vueuse/core'
 
 import ActionToast from './components/ActionToast.vue'
 import VolumeControl from './components/VolumeControl.vue'
@@ -40,6 +40,15 @@ const videoRef = ref(null)
 const toastRef = ref(null)
 const progressRef = ref(null)
 const timeTextRef = ref(null)
+const bottomBarRef = ref(null)
+
+// In fullscreen the footer (danmaku input) floats just above the progress bar instead of taking
+// height from the video, so it needs the control bar's height minus its gradient padding.
+useResizeObserver(bottomBarRef, ([entry]) => {
+  const bar = entry.target
+  const controls = bar.offsetHeight - parseFloat(getComputedStyle(bar).paddingTop)
+  containerRef.value?.style.setProperty('--controls-h', `${controls}px`)
+})
 
 const notify = (type, text) => toastRef.value?.show(type, text)
 
@@ -285,7 +294,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
 <template>
   <div
     ref="containerRef"
-    class="player group/player flex w-full flex-col bg-black text-white"
+    class="player group/player relative flex w-full flex-col bg-black text-white"
     @pointermove="onPointerActivity"
     @focusin="onFocusChange"
     @focusout="onFocusChange"
@@ -391,6 +400,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       <!-- Bottom bar: progress and controls -->
       <div
         v-if="media"
+        ref="bottomBarRef"
         class="absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
         :class="hidable"
         @pointerup="onPointerActivity"
@@ -529,7 +539,10 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       </div>
     </div>
 
-    <slot name="footer" />
+    <!-- Below the video normally; in fullscreen it overlays the video and hides with the chrome. -->
+    <div :class="isFullscreen ? ['absolute inset-x-0 bottom-(--controls-h) z-20', hidable] : ''">
+      <slot name="footer" />
+    </div>
   </div>
 </template>
 
