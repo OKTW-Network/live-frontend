@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref, shallowRef } from 'vue'
+import { nextTick, ref, shallowRef, watch } from 'vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { useChat } from '@/composables/useChat.js'
 import { usePreferences } from '@/composables/usePreferences.js'
@@ -26,6 +26,15 @@ const remove = (id) => {
   flying.value = flying.value.filter((item) => item.id !== id)
   itemRefs.delete(id)
 }
+
+// Hidden items never fire animationend; drop them so re-enabling starts clean instead of replaying.
+watch(danmakuEnabled, (enabled) => {
+  if (enabled) return
+  flying.value = []
+  list.value = []
+  itemRefs.clear()
+  freeAt = []
+})
 
 const launch = async (message) => {
   const el = root.value
@@ -61,7 +70,7 @@ onBullet((message) => {
 
 <template>
   <div
-    v-show="danmakuEnabled"
+    v-if="danmakuEnabled"
     ref="root"
     class="pointer-events-none absolute inset-0 overflow-hidden text-danmaku font-bold text-white [text-shadow:0_0_0.2rem_black,0_0_0.05rem_black]"
     aria-hidden="true"

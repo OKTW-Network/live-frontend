@@ -16,6 +16,10 @@ const selfIds = new Set()
 const bullets = createEventHook()
 let sequence = 0
 
+// After a channel switch the previous socket can still close or deliver late;
+// VueUse forwards those callbacks too, so ignore anything from a socket that is no longer current.
+const isCurrent = (socket) => socket === ws.ws.value
+
 const ws = useWebSocket(WS_URL, {
   immediate: false,
   autoClose: true,
@@ -25,14 +29,15 @@ const ws = useWebSocket(WS_URL, {
     socket.send(joinChannelFrame(channel.value))
     ready.value = true
   },
-  onDisconnected() {
-    ready.value = false
+  onDisconnected(socket) {
+    if (isCurrent(socket)) ready.value = false
   },
-  onError(_, error) {
+  onError(socket, error) {
     console.error(error)
-    ready.value = false
+    if (isCurrent(socket)) ready.value = false
   },
-  onMessage(_, event) {
+  onMessage(socket, event) {
+    if (!isCurrent(socket)) return
     const data = decodeFrame(event.data)
     if (!data) return
     if ('nowViewerCount' in data && data.uuid) {
