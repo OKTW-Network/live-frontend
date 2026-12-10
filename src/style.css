@@ -174,8 +174,71 @@
   .player-button {
     @apply grid size-[1.875rem] shrink-0 place-items-center rounded-md text-white outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white/50;
   }
+  /* Borderless range: thin white/30 track, white fill up to --fill, white thumb,
+     and an optional tick at --mark (the volume slider's 100%). */
   .player-slider {
-    @apply cursor-pointer accent-white;
+    --fill: 0%;
+    --mark: -1rem;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 1rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .player-slider::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border: 0;
+    border-radius: 9999px;
+    background:
+      linear-gradient(
+        to right,
+        transparent var(--mark),
+        rgb(255 255 255 / 0.85) var(--mark),
+        rgb(255 255 255 / 0.85) calc(var(--mark) + 0.125rem),
+        transparent calc(var(--mark) + 0.125rem)
+      ),
+      linear-gradient(to right, #fff var(--fill), rgb(255 255 255 / 0.3) var(--fill));
+  }
+  .player-slider::-moz-range-track {
+    height: 0.25rem;
+    border: 0;
+    border-radius: 9999px;
+    background:
+      linear-gradient(
+        to right,
+        transparent var(--mark),
+        rgb(255 255 255 / 0.85) var(--mark),
+        rgb(255 255 255 / 0.85) calc(var(--mark) + 0.125rem),
+        transparent calc(var(--mark) + 0.125rem)
+      ),
+      rgb(255 255 255 / 0.3);
+  }
+  .player-slider::-moz-range-progress {
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .player-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-top: -0.25rem;
+    border: 0;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .player-slider::-moz-range-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 0;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .player-slider:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.6);
+    outline-offset: 2px;
+    border-radius: 9999px;
   }
 }
 

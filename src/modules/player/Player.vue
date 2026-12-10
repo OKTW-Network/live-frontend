@@ -77,6 +77,9 @@ const writeProgressDom = (t) => {
   if (progressRef.value) {
     progressRef.value.value = String(t)
     progressRef.value.setAttribute('aria-valuetext', formatClock(t))
+    const fill =
+      Number.isFinite(duration.value) && duration.value > 0 ? (t / duration.value) * 100 : 0
+    progressRef.value.style.setProperty('--fill', `${fill}%`)
   }
   if (timeTextRef.value) timeTextRef.value.textContent = formatClock(t)
 }

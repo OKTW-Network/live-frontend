@@ -36,11 +36,10 @@ defineEmits(['toggle-mute', 'reset', 'wheel'])
       class="player-slider hidden w-[5rem] md:block"
       :max="max"
       step="any"
-      list="volume-markers"
+      :style="{ '--fill': `${(volume / max) * 100}%`, '--mark': `${(100 / max) * 100}%` }"
       aria-label="Volume"
       :aria-valuetext="`${Math.round(convertVolume(volume))}%`"
     />
-    <datalist id="volume-markers"><option value="100"></option></datalist>
     <button
       type="button"
       class="hidden min-w-[3rem] text-sm tabular-nums md:block"
