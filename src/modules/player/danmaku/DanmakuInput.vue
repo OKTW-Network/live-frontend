@@ -28,7 +28,8 @@ const onKeydown = (event) => {
 </script>
 
 <template>
-  <!-- Lives in the player's dark control bar: light-on-dark, button height. `!` beats UiInputGroup's own surface. -->
+  <!-- Lives in the player's dark control bar: light-on-dark, button height. `!` beats UiInputGroup's own surface.
+       Nickname is ~15 Latin characters wide; on the narrowest phones it shrinks before the message box does. -->
   <UiInputGroup
     v-if="danmakuEnabled"
     :disabled="!ready"
@@ -37,7 +38,7 @@ const onKeydown = (event) => {
     <UiInput
       v-model="name"
       addon
-      class="border-white/20! bg-white/10! placeholder:text-white/60!"
+      class="box-content w-[15ch] max-w-none! border-white/20! bg-white/10! placeholder:text-white/60!"
       aria-label="Nickname"
       placeholder="Nickname"
       :disabled="!ready"
@@ -46,9 +47,9 @@ const onKeydown = (event) => {
     />
     <UiInput
       v-model="message"
-      class="placeholder:text-white/60!"
+      class="min-w-[13rem] placeholder:text-white/60!"
       aria-label="Danmaku message"
-      :placeholder="ready ? '發送彈幕… Enter 送出' : '連線中…'"
+      :placeholder="ready ? '發送彈幕（按下 Enter 發送）' : '連線中…'"
       :disabled="!ready"
       enterkeyhint="send"
       @keydown="onKeydown"

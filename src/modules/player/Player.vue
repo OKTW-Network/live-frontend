@@ -440,9 +440,10 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
           </div>
 
           <!-- Wide: fills the gap between the groups. Narrow: wraps to a full-width row below them.
+               56rem ≈ both groups (~30rem) + 15ch nickname (~10rem) + the 13rem message box; the nickname shrinks first.
                `empty:` drops it when the slot renders nothing (only a v-if comment). -->
           <div
-            class="order-last min-w-0 basis-full empty:hidden @3xl:order-none @3xl:flex-1 @3xl:basis-0"
+            class="order-last min-w-0 basis-full empty:hidden @4xl:order-none @4xl:flex-1 @4xl:basis-0"
           >
             <slot name="controls" />
           </div>
