@@ -83,6 +83,9 @@
 }
 
 @theme {
+  /* Non-linear fade-outs: quick at first, then a long soft tail. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
   --text-heading: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
   --text-heading--line-height: 1.4;
   --text-title: clamp(1.25rem, 1rem + 1vw, 1.75rem);
@@ -131,6 +134,30 @@
   --spacing-lg: var(--space-lg);
   --spacing-xl: var(--space-xl);
   --spacing-2xl: var(--space-2xl);
+}
+
+/* A disc that stays solid to 70% of its radius, then fades faster and faster (alpha = 1 - t^2) to its edge. */
+@utility mask-soft-disc {
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    rgb(0 0 0 / 1) 70%,
+    rgb(0 0 0 / 0.972) 75%,
+    rgb(0 0 0 / 0.889) 80%,
+    rgb(0 0 0 / 0.75) 85%,
+    rgb(0 0 0 / 0.556) 90%,
+    rgb(0 0 0 / 0.306) 95%,
+    rgb(0 0 0 / 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    rgb(0 0 0 / 1) 70%,
+    rgb(0 0 0 / 0.972) 75%,
+    rgb(0 0 0 / 0.889) 80%,
+    rgb(0 0 0 / 0.75) 85%,
+    rgb(0 0 0 / 0.556) 90%,
+    rgb(0 0 0 / 0.306) 95%,
+    rgb(0 0 0 / 0) 100%
+  );
 }
 
 @layer components {

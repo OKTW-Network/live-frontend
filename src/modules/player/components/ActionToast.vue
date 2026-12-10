@@ -74,15 +74,17 @@ defineExpose({ show, seek })
     enter-from-class="opacity-0 scale-75"
     leave-to-class="opacity-0 scale-125"
     enter-active-class="transition duration-150 ease-out motion-reduce:transition-none"
-    leave-active-class="transition duration-300 ease-in motion-reduce:transition-none"
+    leave-active-class="transition duration-600 ease-out-quint motion-reduce:transition-none"
   >
     <div
       v-if="flash"
       :key="flash.key"
-      class="pointer-events-none absolute top-1/2 left-1/2 z-20 grid size-16 -translate-1/2 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm md:size-20"
+      class="pointer-events-none absolute top-1/2 left-1/2 z-20 grid size-24 -translate-1/2 place-items-center text-white md:size-32"
       aria-hidden="true"
     >
-      <UiIcon :name="flash.icon" class="size-8 md:size-10" />
+      <!-- Feathered disc behind the icon; the icon itself stays crisp. -->
+      <div class="absolute inset-0 bg-black/55 mask-soft-disc backdrop-blur-sm" />
+      <UiIcon :name="flash.icon" class="relative size-8 md:size-10" />
     </div>
   </Transition>
 
@@ -90,7 +92,7 @@ defineExpose({ show, seek })
     enter-from-class="opacity-0"
     leave-to-class="opacity-0"
     enter-active-class="transition-opacity duration-150 motion-reduce:transition-none"
-    leave-active-class="seek-leave transition-opacity motion-reduce:transition-none"
+    leave-active-class="transition-opacity duration-600 ease-out-quint motion-reduce:transition-none"
   >
     <div
       v-if="seeking"
@@ -117,9 +119,9 @@ defineExpose({ show, seek })
 </template>
 
 <style scoped>
-/* Half-ellipses that bulge in from the edge, like a thumb press on that side. The mask fades
-   them out non-linearly: alpha = (1 - t)^2 from 20% to 100% of the radius, so the edge stays
-   dense and the inner side tails off with no visible line. */
+/* Half-ellipses that bulge in from the edge, like a thumb press on that side. The mask keeps
+   them solid to 70% of the radius, then fades faster and faster (alpha = 1 - t^2) to nothing,
+   so the shape reads clearly with no visible edge. */
 .seek-left,
 .seek-right {
   -webkit-mask-image: var(--fade);
@@ -128,34 +130,25 @@ defineExpose({ show, seek })
 .seek-left {
   --fade: radial-gradient(
     ellipse 100% 62% at 0% 50%,
-    rgb(0 0 0 / 1) 20%,
-    rgb(0 0 0 / 0.766) 30%,
-    rgb(0 0 0 / 0.562) 40%,
-    rgb(0 0 0 / 0.391) 50%,
-    rgb(0 0 0 / 0.25) 60%,
-    rgb(0 0 0 / 0.141) 70%,
-    rgb(0 0 0 / 0.062) 80%,
-    rgb(0 0 0 / 0.016) 90%,
+    rgb(0 0 0 / 1) 70%,
+    rgb(0 0 0 / 0.972) 75%,
+    rgb(0 0 0 / 0.889) 80%,
+    rgb(0 0 0 / 0.75) 85%,
+    rgb(0 0 0 / 0.556) 90%,
+    rgb(0 0 0 / 0.306) 95%,
     rgb(0 0 0 / 0) 100%
   );
 }
 .seek-right {
   --fade: radial-gradient(
     ellipse 100% 62% at 100% 50%,
-    rgb(0 0 0 / 1) 20%,
-    rgb(0 0 0 / 0.766) 30%,
-    rgb(0 0 0 / 0.562) 40%,
-    rgb(0 0 0 / 0.391) 50%,
-    rgb(0 0 0 / 0.25) 60%,
-    rgb(0 0 0 / 0.141) 70%,
-    rgb(0 0 0 / 0.062) 80%,
-    rgb(0 0 0 / 0.016) 90%,
+    rgb(0 0 0 / 1) 70%,
+    rgb(0 0 0 / 0.972) 75%,
+    rgb(0 0 0 / 0.889) 80%,
+    rgb(0 0 0 / 0.75) 85%,
+    rgb(0 0 0 / 0.556) 90%,
+    rgb(0 0 0 / 0.306) 95%,
     rgb(0 0 0 / 0) 100%
   );
-}
-/* Fade out over time on an ease-out-quint curve: quick at first, then a long soft tail. */
-.seek-leave {
-  transition-duration: 600ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>

@@ -275,8 +275,11 @@ const publishedText = computed(() =>
   props.media?.publishedAt ? formatDateTime(props.media.publishedAt) : ''
 )
 // Opacity only (not visibility): hidden controls stay in the accessibility tree, and focusing one shows the bar.
-const hidable =
-  'transition-opacity duration-200 group-[.auto-hidden]/player:pointer-events-none group-[.auto-hidden]/player:opacity-0'
+const hideWithChrome =
+  'group-[.auto-hidden]/player:pointer-events-none group-[.auto-hidden]/player:opacity-0'
+const hidable = `transition-opacity duration-200 ${hideWithChrome}`
+// The centre play/pause fades on a non-linear curve, like the other centre feedback.
+const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithChrome}`
 </script>
 
 <template>
@@ -326,17 +329,18 @@ const hidable =
       <div
         v-if="media && isTouchMode"
         class="absolute top-1/2 left-1/2 -translate-1/2"
-        :class="hidable"
+        :class="hidableSoft"
       >
         <button
           type="button"
-          class="grid size-[2.25rem] place-items-center rounded-full bg-black/40 md:size-[5.625rem]"
+          class="relative grid size-[3.5rem] place-items-center rounded-full md:size-[7rem]"
           :aria-label="isPaused ? 'Play' : 'Pause'"
           @pointerup="activate($event, togglePlay)"
           @click="activate($event, togglePlay)"
         >
-          <UiIcon v-if="isPaused" name="play" class="size-3/4 drop-shadow" />
-          <UiIcon v-else name="pause" class="size-3/4 drop-shadow" />
+          <span class="absolute inset-0 bg-black/50 mask-soft-disc" aria-hidden="true" />
+          <UiIcon v-if="isPaused" name="play" class="relative size-1/2 drop-shadow" />
+          <UiIcon v-else name="pause" class="relative size-1/2 drop-shadow" />
         </button>
       </div>
 
