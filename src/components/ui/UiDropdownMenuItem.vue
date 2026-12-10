@@ -1,5 +1,5 @@
 <script setup>
-import { CheckIcon } from '@heroicons/vue/24/outline'
+import UiIcon from './UiIcon.vue'
 
 // `checked` is null for plain items; a boolean turns the item into a menuitemradio with a check mark.
 defineProps({ checked: { type: Boolean, default: null } })
@@ -16,6 +16,6 @@ defineProps({ checked: { type: Boolean, default: null } })
     <span v-if="$slots.description" class="text-xs text-muted-foreground">
       <slot name="description" />
     </span>
-    <CheckIcon v-if="checked" class="size-4" aria-hidden="true" />
+    <UiIcon v-if="checked" name="check" class="size-4" aria-hidden="true" />
   </button>
 </template>

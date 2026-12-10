@@ -1,5 +1,5 @@
 <script setup>
-import { SpeakerWaveIcon, SpeakerXMarkIcon } from '@heroicons/vue/24/outline'
+import UiIcon from '@/components/ui/UiIcon.vue'
 import { convertVolume } from '../useVolumeBoost.js'
 
 defineOptions({ name: 'PlayerVolumeControl' })
@@ -21,10 +21,11 @@ defineEmits(['toggle-mute', 'reset', 'wheel'])
       @pointerup="$emit('toggle-mute', $event)"
       @click="$emit('toggle-mute', $event)"
     >
-      <SpeakerXMarkIcon v-if="isMuted || volume === 0" class="size-5 md:size-6" />
+      <UiIcon v-if="isMuted || volume === 0" name="speaker-x-mark" class="size-5 md:size-6" />
       <!-- Heroicons has one "speaker on" icon: low volume is shown dimmer, boost is shown red. -->
-      <SpeakerWaveIcon
+      <UiIcon
         v-else
+        name="speaker-wave"
         class="size-5 md:size-6"
         :class="{ 'opacity-60': volume <= 50, 'text-live': volume > 100 }"
       />

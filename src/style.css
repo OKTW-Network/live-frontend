@@ -134,6 +134,15 @@
 }
 
 @layer components {
+  /* UiIcon: a Heroicons SVG from the CDN used as a mask, so it is painted in currentColor. */
+  .ui-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    pointer-events: none;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
   /* Player chrome sits on video, so it is always light-on-dark regardless of the theme. */
   .player-button {
     @apply grid size-[1.875rem] shrink-0 place-items-center rounded-md text-white outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white/50;

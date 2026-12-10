@@ -1,7 +1,7 @@
 <script setup>
+import UiIcon from '@/components/ui/UiIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { useMediaQuery, usePreferredReducedMotion, useScroll } from '@vueuse/core'
-import { ArrowUpIcon, Bars3Icon } from '@heroicons/vue/24/outline'
 import HeaderBlock from '@/components/HeaderBlock.vue'
 import StreamerList from '@/components/StreamerList.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -65,7 +65,7 @@ watch(
         :aria-expanded="drawerOpen"
         @click="drawerOpen = true"
       >
-        <Bars3Icon class="size-5" />
+        <UiIcon name="bars-3" class="size-5" />
       </UiButton>
       <span class="font-medium">StreamerList</span>
       <UiSheet v-model:open="drawerOpen" label="Streamer list">
@@ -93,7 +93,7 @@ watch(
         class="fixed! right-md bottom-md z-40 size-11! rounded-full! shadow-lg lg:right-lg lg:bottom-lg"
         @click="backToTop"
       >
-        <ArrowUpIcon class="size-5" aria-hidden="true" />
+        <UiIcon name="arrow-up" class="size-5" aria-hidden="true" />
       </UiButton>
     </Transition>
   </div>

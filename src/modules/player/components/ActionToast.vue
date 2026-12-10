@@ -1,28 +1,20 @@
 <script setup>
 import { computed, ref } from 'vue'
-import {
-  BackwardIcon,
-  ForwardIcon,
-  PauseIcon,
-  PlayIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon
-} from '@heroicons/vue/24/outline'
 import UiToast from '@/components/ui/UiToast.vue'
 
 defineOptions({ name: 'PlayerActionToast' })
 
 const types = {
-  play: { icon: PlayIcon, text: '播放' },
-  pause: { icon: PauseIcon, text: '暫停' },
-  forward: { icon: ForwardIcon, text: '+5s', position: 'left-3/4' },
-  backward: { icon: BackwardIcon, text: '-5s', position: 'left-1/4' },
-  volumeUp: { icon: SpeakerWaveIcon, text: '' },
-  volumeDown: { icon: SpeakerWaveIcon, text: '' },
-  volumeMute: { icon: SpeakerXMarkIcon, text: '靜音' },
-  volumeUnmute: { icon: SpeakerWaveIcon, text: '取消靜音' },
+  play: { icon: 'play', text: '播放' },
+  pause: { icon: 'pause', text: '暫停' },
+  forward: { icon: 'forward', text: '+5s', position: 'left-3/4' },
+  backward: { icon: 'backward', text: '-5s', position: 'left-1/4' },
+  volumeUp: { icon: 'speaker-wave', text: '' },
+  volumeDown: { icon: 'speaker-wave', text: '' },
+  volumeMute: { icon: 'speaker-x-mark', text: '靜音' },
+  volumeUnmute: { icon: 'speaker-wave', text: '取消靜音' },
   volumeUnavailable: {
-    icon: SpeakerXMarkIcon,
+    icon: 'speaker-x-mark',
     text: '缺少媒體自動播放權限，已預設靜音',
     timeout: 3000
   }

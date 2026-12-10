@@ -1,5 +1,5 @@
 <script setup>
-import { HomeIcon, VideoCameraIcon } from '@heroicons/vue/24/outline'
+import UiIcon from './ui/UiIcon.vue'
 import UiButton from './ui/UiButton.vue'
 import UiSeparator from './ui/UiSeparator.vue'
 
@@ -17,7 +17,7 @@ defineProps({
       :variant="selectedStreamer === '' ? 'secondary' : 'ghost'"
       class="h-11! w-full justify-start! gap-sm! px-xs!"
     >
-      <HomeIcon class="size-5" aria-hidden="true" />
+      <UiIcon name="home" class="size-5" aria-hidden="true" />
       <span class="truncate text-[0.9375rem]">Home Page</span>
     </UiButton>
     <UiSeparator />
@@ -30,7 +30,8 @@ defineProps({
       :aria-current="selectedStreamer === stream.streamer ? 'page' : undefined"
       class="h-11! w-full justify-start! gap-sm! px-xs!"
     >
-      <VideoCameraIcon
+      <UiIcon
+        name="video-camera"
         class="size-5"
         :class="stream.isLive ? 'text-live' : 'text-muted-foreground'"
         aria-hidden="true"

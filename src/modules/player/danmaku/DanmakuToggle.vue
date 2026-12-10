@@ -1,5 +1,5 @@
 <script setup>
-import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline'
+import UiIcon from '@/components/ui/UiIcon.vue'
 import { usePreferences } from '@/composables/usePreferences.js'
 
 const { danmakuEnabled } = usePreferences()
@@ -13,7 +13,8 @@ const { danmakuEnabled } = usePreferences()
     :aria-label="danmakuEnabled ? 'Hide danmaku' : 'Show danmaku'"
     @click="danmakuEnabled = !danmakuEnabled"
   >
-    <ChatBubbleLeftRightIcon
+    <UiIcon
+      name="chat-bubble-left-right"
       class="size-5 md:size-6"
       :class="danmakuEnabled ? 'text-brand' : 'opacity-60'"
     />

@@ -1,7 +1,9 @@
 <script setup>
-import { ArrowPathIcon } from '@heroicons/vue/24/outline'
+import UiIcon from './UiIcon.vue'
 </script>
 
 <template>
-  <ArrowPathIcon role="status" aria-label="Loading" class="size-10 animate-spin" />
+  <span role="status" aria-label="Loading" class="inline-grid">
+    <UiIcon name="arrow-path" class="size-10 animate-spin" />
+  </span>
 </template>

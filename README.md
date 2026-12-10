@@ -9,7 +9,7 @@
 - `/record/<name>.{jxl,avif,png}`：縮圖，依序 fallback
 - `wss://live.oktw.one/ws`：聊天與彈幕
 
-技術：Vue 3、Tailwind CSS 4、Vite、純 JavaScript（ES2022+ 模組）、`@vueuse/core`、`@heroicons/vue`、pnpm、Vitest、ESLint + Prettier。
+技術：Vue 3、Tailwind CSS 4、Vite、純 JavaScript（ES2022+ 模組）、`@vueuse/core`、Heroicons（CDN）、pnpm、Vitest、ESLint + Prettier。
 
 ## 快速開始
 
@@ -29,7 +29,7 @@ pnpm format    # Prettier 格式化 src/ 與 scripts/
 ## 架構地圖
 
 ```
-index.html                      載入 Geist 字型 CSS 與 CDN 版 hls.light.min.js（帶 SRI）
+index.html                      載入 Geist 字型 CSS 與 CDN 版 hls.light.min.js（帶 SRI），preconnect jsDelivr
 src/
   main.js                       掛載 Vue app，啟動首次繪製後字型載入
   fonts.js                      FCP 後載入 Noto Sans TC，抓完畫面字元切片再加 html.fonts-ready
@@ -54,7 +54,7 @@ scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規�
 改了就是 bug。每條都附上原因。
 
 - **網址格式不能改**：`#<streamer>`、`#<streamer>/live`、`#<streamer>/<file>[:key=value…]`（例如 `:t=120`）。外面已有大量分享連結；`src/route/hash.js` 的 `migrateLegacyHash` 舊網址轉換規則只能新增，不能刪。
-- **hls.js 與字型走 CDN**（`index.html`、`src/fonts.js`）：原站流量要付費，CDN 不用。打包進 bundle 的每個位元組都算原站流量；新增依賴前先量 gzip 大小並寫在 PR 裡。
+- **hls.js、字型與圖示走 CDN**（`index.html`、`src/fonts.js`、`src/components/ui/UiIcon.vue`）：原站流量要付費，CDN 不用。打包進 bundle 的每個位元組都算原站流量；新增依賴前先量 gzip 大小並寫在 PR 裡。
 - **英文字型阻擋渲染、中文字型不阻擋**：Geist 很小，CSS 直接放 `index.html`。Noto Sans TC 很大，由 `src/fonts.js` 在 FCP（或 `load` 後兩幀 fallback）後才載入，載完畫面上用到的非 ASCII 字元切片再加 `html.fonts-ready` 一次換掉字型（之前中文用系統字型）。不要把 Noto Sans TC 移回 `index.html` 的 `<link>`。
 - **localStorage key 不能改名**（`src/composables/usePreferences.js`）：`adult`、`config_nickname`、`player_volume`、`config_quality`、`danmaku_enabled`。改名會讓回訪使用者的設定歸零、年齡確認重新跳出。
 - **聊天 WebSocket 連的是正式站**（`wss://live.oktw.one/ws`）：開發時送出的訊息真實觀眾看得到。測試送訊息只在 `#test/live` 做，或在無頭瀏覽器替換 `WebSocket`。
@@ -78,7 +78,7 @@ scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規�
 - `src/components/ui/` 參考 shadcn/ui（zinc 配色）的外觀與 API 命名（`UiButton` 的 `variant` / `size` / `as`、`UiDropdownMenu`、`UiSheet`、`UiToast`、`UiInputGroup`…），用純 Tailwind 自己寫。新增零件前先看 shadcn 對應元件。
 - 不安裝 shadcn、shadcn-vue、Reka UI、cva、tailwind-merge、clsx。variant 與 size 用元件內的小對照物件。
 - 元件不合併外部 class：要覆蓋與元件內建衝突的 utility 時加 `!`（例如 `justify-start!`、`fixed!`），或把樣式放在內層元素。
-- 圖示只用 `@heroicons/vue`（`24/outline`）。
+- 圖示只用 Heroicons（`24/outline`），一律透過 `<UiIcon name="play" />`：從 jsDelivr 的 `heroicons@2.2.0` 載入 SVG，以 CSS mask 用 `currentColor` 著色。不要裝 `@heroicons/vue` 或把 SVG 打包進 bundle。`UiIcon` 本身 `aria-hidden`，名稱給外層的按鈕或連結。
 
 ## Accessibility 慣例
 

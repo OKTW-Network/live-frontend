@@ -1,14 +1,7 @@
 <script setup>
+import UiIcon from '@/components/ui/UiIcon.vue'
 import { computed, ref, toRef, watch } from 'vue'
 import { useDebounceFn, useEventListener } from '@vueuse/core'
-import {
-  AdjustmentsHorizontalIcon,
-  ArrowsPointingInIcon,
-  ArrowsPointingOutIcon,
-  PauseIcon,
-  PlayIcon,
-  ShareIcon
-} from '@heroicons/vue/24/outline'
 
 import ActionToast from './components/ActionToast.vue'
 import VolumeControl from './components/VolumeControl.vue'
@@ -342,8 +335,8 @@ const hidable =
           @pointerup="activate($event, togglePlay)"
           @click="activate($event, togglePlay)"
         >
-          <PlayIcon v-if="isPaused" class="size-3/4 drop-shadow" />
-          <PauseIcon v-else class="size-3/4 drop-shadow" />
+          <UiIcon v-if="isPaused" name="play" class="size-3/4 drop-shadow" />
+          <UiIcon v-else name="pause" class="size-3/4 drop-shadow" />
         </button>
       </div>
 
@@ -376,7 +369,7 @@ const hidable =
                 v-bind="attrs"
                 @click="toggle"
               >
-                <ShareIcon class="size-5" />
+                <UiIcon name="share" class="size-5" />
               </button>
             </template>
             <UiDropdownMenuItem @click="$emit('copy-link')">複製影片連結</UiDropdownMenuItem>
@@ -419,8 +412,8 @@ const hidable =
               @pointerup="activate($event, togglePlay)"
               @click="activate($event, togglePlay)"
             >
-              <PlayIcon v-if="isPaused" class="size-5 md:size-6" />
-              <PauseIcon v-else class="size-5 md:size-6" />
+              <UiIcon v-if="isPaused" name="play" class="size-5 md:size-6" />
+              <UiIcon v-else name="pause" class="size-5 md:size-6" />
             </button>
             <VolumeControl
               v-if="!isTouchMode"
@@ -465,7 +458,7 @@ const hidable =
                   v-bind="attrs"
                   @click="toggle"
                 >
-                  <AdjustmentsHorizontalIcon class="size-5 md:size-6" />
+                  <UiIcon name="adjustments-horizontal" class="size-5 md:size-6" />
                 </button>
               </template>
               <UiDropdownMenuItem :checked="currentQuality === -1" @click="changeQuality(-1)">
@@ -513,8 +506,8 @@ const hidable =
               @pointerup="activate($event, toggleFullscreen)"
               @click="activate($event, toggleFullscreen)"
             >
-              <ArrowsPointingInIcon v-if="isFullscreen" class="size-5 md:size-6" />
-              <ArrowsPointingOutIcon v-else class="size-5 md:size-6" />
+              <UiIcon v-if="isFullscreen" name="arrows-pointing-in" class="size-5 md:size-6" />
+              <UiIcon v-else name="arrows-pointing-out" class="size-5 md:size-6" />
             </button>
           </div>
         </div>

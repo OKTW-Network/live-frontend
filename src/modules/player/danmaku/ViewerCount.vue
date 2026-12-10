@@ -1,5 +1,5 @@
 <script setup>
-import { EyeIcon } from '@heroicons/vue/24/outline'
+import UiIcon from '@/components/ui/UiIcon.vue'
 import { useChat } from '@/composables/useChat.js'
 
 const { viewerCount, ready } = useChat()
@@ -7,7 +7,7 @@ const { viewerCount, ready } = useChat()
 
 <template>
   <span v-if="ready" class="flex items-center gap-3xs text-sm text-white/80" title="Viewers">
-    <EyeIcon class="size-4" aria-hidden="true" />
+    <UiIcon name="eye" class="size-4" aria-hidden="true" />
     <span class="tabular-nums">{{ viewerCount }}</span>
     <span class="sr-only">viewers</span>
   </span>

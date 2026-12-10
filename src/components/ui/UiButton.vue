@@ -7,7 +7,7 @@ defineProps({
 })
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-xs whitespace-nowrap rounded-md text-sm font-medium transition-all outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "inline-flex shrink-0 items-center justify-center gap-xs whitespace-nowrap rounded-md text-sm font-medium transition-all outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_.ui-icon:not([class*='size-'])]:size-4"
 
 const variants = {
   default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',

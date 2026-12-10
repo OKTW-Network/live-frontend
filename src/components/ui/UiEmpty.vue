@@ -1,5 +1,5 @@
 <script setup>
-import { BugAntIcon } from '@heroicons/vue/24/outline'
+import UiIcon from './UiIcon.vue'
 
 defineProps({
   title: { type: String, default: '阿喔 冒煙' },
@@ -13,7 +13,7 @@ defineProps({
       class="flex max-w-full flex-col items-center gap-sm rounded-xl border bg-card p-xl text-center text-card-foreground shadow-sm"
     >
       <div class="grid size-10 place-items-center rounded-lg bg-muted text-foreground">
-        <BugAntIcon class="size-6" aria-hidden="true" />
+        <UiIcon name="bug-ant" class="size-6" aria-hidden="true" />
       </div>
       <div class="text-heading font-medium">{{ title }}</div>
       <p class="text-sm text-muted-foreground">{{ description }}</p>
