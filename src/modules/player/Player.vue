@@ -150,7 +150,7 @@ const onSeekInput = (event) => {
 const seekBy = (delta) => {
   draggingTime = clampTime((videoRef.value?.currentTime ?? currentTime.value) + delta)
   setTime()
-  notify(delta > 0 ? 'forward' : 'backward')
+  toastRef.value?.seek(delta)
 }
 
 const restoreTime = () => {
