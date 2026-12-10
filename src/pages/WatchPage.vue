@@ -44,6 +44,14 @@ const copy = (text) => navigator.clipboard?.writeText(text)
 
 <template>
   <!-- Slot content reads its own state (useChat) so chat traffic does not re-render the player. -->
+  <!-- Phone portrait: the header never rests half scrolled. These zero-height markers sit where the
+       player starts (the sticky player itself cannot be a snap area): one snaps the page to the top,
+       the other to "header gone, player at the top". AppShell's <main> is the proximity snap container. -->
+  <div
+    aria-hidden="true"
+    class="max-lg:portrait:snap-start max-lg:portrait:scroll-mt-(--header-h)"
+  />
+  <div aria-hidden="true" class="max-lg:portrait:snap-start" />
   <!-- Phone portrait: pinned at the top, moved below the mobile header while it is slid back in. -->
   <Player
     :key="media?.kind ?? 'none'"

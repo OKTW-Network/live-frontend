@@ -78,7 +78,7 @@ watch(
     <main
       ref="main"
       tabindex="-1"
-      class="group/shell min-w-0 overflow-y-auto outline-none"
+      class="group/shell min-w-0 overflow-y-auto outline-none max-lg:portrait:snap-y max-lg:portrait:snap-proximity"
       :class="{ 'header-revealed': headerMode === 'revealed' }"
       :style="{ '--header-h': `${headerHeight}px` }"
     >
