@@ -40,14 +40,12 @@ const videoRef = ref(null)
 const toastRef = ref(null)
 const progressRef = ref(null)
 const timeTextRef = ref(null)
-const bottomBarRef = ref(null)
+const footerRef = ref(null)
 
-// In fullscreen the footer (danmaku input) floats just above the progress bar instead of taking
-// height from the video, so it needs the control bar's height minus its gradient padding.
-useResizeObserver(bottomBarRef, ([entry]) => {
-  const bar = entry.target
-  const controls = bar.offsetHeight - parseFloat(getComputedStyle(bar).paddingTop)
-  containerRef.value?.style.setProperty('--controls-h', `${controls}px`)
+// The footer (danmaku input) always sits right under the controls. In fullscreen it overlays the
+// bottom edge of the video, so the control bar is lifted by the footer's height (0 when empty).
+useResizeObserver(footerRef, ([entry]) => {
+  containerRef.value?.style.setProperty('--footer-h', `${entry.target.offsetHeight}px`)
 })
 
 const notify = (type, text) => toastRef.value?.show(type, text)
@@ -400,9 +398,8 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       <!-- Bottom bar: progress and controls -->
       <div
         v-if="media"
-        ref="bottomBarRef"
-        class="absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
-        :class="hidable"
+        class="absolute inset-x-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
+        :class="[hidable, isFullscreen ? 'bottom-(--footer-h)' : 'bottom-0']"
         @pointerup="onPointerActivity"
       >
         <input
@@ -539,8 +536,11 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
       </div>
     </div>
 
-    <!-- Below the video normally; in fullscreen it overlays the video and hides with the chrome. -->
-    <div :class="isFullscreen ? ['absolute inset-x-0 bottom-(--controls-h) z-20', hidable] : ''">
+    <!-- Under the controls in both modes; in fullscreen it overlays the video and hides with the chrome. -->
+    <div
+      ref="footerRef"
+      :class="isFullscreen ? ['absolute inset-x-0 bottom-0 z-20 bg-black/90', hidable] : ''"
+    >
       <slot name="footer" />
     </div>
   </div>
