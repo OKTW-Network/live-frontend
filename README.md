@@ -48,25 +48,50 @@ pnpm format    # Prettier 格式化 src/ 與 scripts/
 ## 架構地圖
 
 ```
-index.html                      載入 Geist 字型 CSS 與 CDN 版 hls.light.min.js（帶 SRI），preconnect jsDelivr
-src/
-  main.js                       掛載 Vue app，啟動首次繪製後字型載入
-  fonts.js                      FCP 後載入 Noto Sans TC，抓完畫面字元切片再加 html.fonts-ready
-  App.vue                       依錯誤／年齡確認／路由切換畫面、同步頁面標題；WatchPage 獨立拆 chunk
-  style.css                     設計 token（shadcn zinc 語意色、--space-*、--text-*）、字型 stack 與基礎樣式
-  route/                        hash 路由：hash.js 純函式（解析、組網址、舊網址轉換）+ useHashRoute 共用狀態
-  data/records.js               list.json 解析、排序、建立查詢索引（byName / byStreamer）與直播檢查
-  composables/                  全站共用狀態：useMedia（錄影/直播）、useChat（WS）、chatProtocol（frame 編解碼）、usePreferences（localStorage）
-  layouts/AppShell.vue          桌機側欄／手機頂欄 + 抽屜（UiSheet）、主捲動區、Skip to content 與回到頂端按鈕
-  layouts/headerScroll.js       手機頂欄捲動狀態機（純函式）：頂端跟內容一起捲、過 75% 高度淡出；往上累積 75% 高度滑入；停在半途由 main 的 CSS scroll snap（proximity）吸回頂端或吸上；main 上的 --header-h 與 .header-revealed 供頁面釘住內容（觀看頁的直向手機播放器）
-  pages/WatchPage.vue           觀看頁：組裝播放器與彈幕 slot 元件、管理頻道連線與 :t= 起始時間（獨立 chunk）
-  components/                   頁面元件：PlaylistView（virtual list）+ rowWindow.js、RecordCard、StreamerList、HeaderBlock、AgeRestrictPage
-  components/ui/                設計系統基礎元件（UiButton、UiCard、UiDropdownMenu、UiSheet、UiToast、UiInputGroup…）
-  modules/player/               播放器：Player.vue + useHlsPlayback / useAutoHide / useVolumeBoost / usePlayerShortcuts / useTapGestures + 子元件
-  modules/player/danmaku/       彈幕圖層（含 reduced-motion 清單）、軌道分配（lanes.js）、輸入列、開關、觀看人數
-  util/format.js                秒數（HH:MM:SS）與日期時間格式化
-scripts/check-units.js          掃描 src/ 的 .vue 與 .css，檢查單位規則（pnpm lint 會跑）
-.github/workflows/node.js.yml   CI：Node 26 + pnpm lint / test / build
+.
+├── index.html                      載入 Geist 字型 CSS 與 CDN 版 hls.light.min.js（帶 SRI），preconnect jsDelivr
+├── .github/workflows/node.js.yml   CI：Node 26 + pnpm lint / test / build
+├── scripts/
+│   └── check-units.js              掃描 src/ 的 .vue 與 .css，檢查單位規則（pnpm lint 會跑）
+└── src/
+    ├── main.js                     掛載 Vue app，啟動首次繪製後字型載入
+    ├── fonts.js                    FCP 後載入 Noto Sans TC，抓完畫面字元切片再加 html.fonts-ready
+    ├── App.vue                     依錯誤／年齡確認／路由切換畫面、同步頁面標題；WatchPage 獨立拆 chunk
+    ├── style.css                   設計 token（shadcn zinc 語意色、--space-*、--text-*）、字型 stack 與基礎樣式
+    ├── route/                      hash 路由
+    │   ├── hash.js                 純函式：解析、組網址、舊網址轉換
+    │   └── useHashRoute.js         共用路由狀態
+    ├── data/
+    │   └── records.js              list.json 解析、排序、建立查詢索引（byName / byStreamer）與直播檢查
+    ├── composables/                全站共用狀態
+    │   ├── useMedia.js             錄影／直播
+    │   ├── useChat.js              聊天 WebSocket
+    │   ├── chatProtocol.js         frame 編解碼
+    │   └── usePreferences.js       localStorage
+    ├── layouts/
+    │   ├── AppShell.vue            桌機側欄／手機頂欄 + 抽屜（UiSheet）、主捲動區、Skip to content 與回到頂端按鈕
+    │   └── headerScroll.js         手機頂欄捲動狀態機（純函式）：頂端跟內容一起捲、過 75% 高度淡出；往上累積 75% 高度滑入；停在半途由 main 的 CSS scroll snap（proximity）吸回頂端或吸上；main 上的 --header-h 與 .header-revealed 供頁面釘住內容（觀看頁的直向手機播放器）
+    ├── pages/
+    │   └── WatchPage.vue           觀看頁：組裝播放器與彈幕 slot 元件、管理頻道連線與 :t= 起始時間（獨立 chunk）
+    ├── components/                 頁面元件
+    │   ├── PlaylistView.vue        播放清單（virtual list）
+    │   ├── rowWindow.js            virtual list 要掛載的列範圍（純函式）
+    │   ├── RecordCard.vue
+    │   ├── StreamerList.vue
+    │   ├── HeaderBlock.vue
+    │   ├── AgeRestrictPage.vue
+    │   └── ui/                     設計系統基礎元件（UiButton、UiCard、UiDropdownMenu、UiSheet、UiToast、UiInputGroup…）
+    ├── modules/player/             播放器（index.js 匯出 Player）
+    │   ├── Player.vue
+    │   ├── useHlsPlayback.js
+    │   ├── useAutoHide.js
+    │   ├── useVolumeBoost.js
+    │   ├── usePlayerShortcuts.js
+    │   ├── useTapGestures.js
+    │   ├── components/             子元件：ActionToast、VolumeControl
+    │   └── danmaku/                彈幕圖層（含 reduced-motion 清單）、軌道分配（lanes.js）、輸入列、開關、觀看人數
+    └── util/
+        └── format.js               秒數（HH:MM:SS）與日期時間格式化
 ```
 
 ## 不可違反的規則
