@@ -10,9 +10,9 @@ defineProps({
 <template>
   <div class="grid size-full place-items-center p-md">
     <div
-      class="flex max-w-full flex-col items-center gap-sm rounded-xl border bg-card p-xl text-center text-card-foreground shadow-sm"
+      class="flex max-w-full flex-col items-center gap-sm rounded-md border bg-card p-xl text-center text-card-foreground shadow-sm"
     >
-      <div class="grid size-10 place-items-center rounded-lg bg-muted text-foreground">
+      <div class="grid size-10 place-items-center rounded-sm bg-muted text-foreground">
         <UiIcon name="bug-ant" class="size-6" aria-hidden="true" />
       </div>
       <div class="text-heading font-medium">{{ title }}</div>

@@ -5,7 +5,7 @@ defineProps({ as: { type: [String, Object], default: 'div' } })
 <template>
   <component
     :is="as"
-    class="flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm"
+    class="flex flex-col overflow-hidden rounded-md border bg-card text-card-foreground shadow-sm"
   >
     <slot />
   </component>
