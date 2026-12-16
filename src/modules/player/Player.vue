@@ -1,6 +1,6 @@
 <script setup>
 import UiIcon from '@/components/ui/UiIcon.vue'
-import { computed, ref, toRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 
 import ActionToast from './components/ActionToast.vue'
@@ -267,6 +267,17 @@ const onVideoError = (event) => {
   video.currentTime = time
   video.play()
 }
+
+// A detached <video> with a source stays playable from a lingering PiP window, Firefox's included.
+// Emptying the element leaves that window with nothing to play.
+onBeforeUnmount(() => {
+  const video = videoRef.value
+  if (!video) return
+  video.pause()
+  if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => {})
+  video.removeAttribute('src')
+  video.load()
+})
 
 const publishedText = computed(() =>
   props.media?.publishedAt ? formatDateTime(props.media.publishedAt) : ''
