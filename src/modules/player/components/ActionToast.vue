@@ -10,10 +10,11 @@ defineOptions({ name: 'PlayerActionToast' })
 // - seeking: a blurred half-ellipse on that side with the signed seconds, summed while it is shown
 // - everything else (volume, autoplay notice): a toast with icon and text
 const MESSAGES = {
-  volumeUp: { icon: 'speaker-wave', text: '' },
-  volumeDown: { icon: 'speaker-wave', text: '' },
-  volumeMute: { icon: 'speaker-x-mark', text: '靜音' },
-  volumeUnmute: { icon: 'speaker-wave', text: '取消靜音' },
+  // Icon and number read at a glance; `sr` names what screen readers would otherwise miss.
+  volumeUp: { icon: 'speaker-wave', text: '', sr: '音量' },
+  volumeDown: { icon: 'speaker-wave', text: '', sr: '音量' },
+  volumeMute: { icon: 'speaker-x-mark', text: '', sr: '靜音' },
+  volumeUnmute: { icon: 'speaker-wave', text: '', sr: '取消靜音' },
   volumeUnavailable: {
     icon: 'speaker-x-mark',
     text: '缺少媒體自動播放權限，已預設靜音',
@@ -23,7 +24,7 @@ const MESSAGES = {
 
 const flash = ref(null) // { icon, key }
 const seeking = ref(null) // { seconds }
-const toast = ref(null) // { icon, text }
+const toast = ref(null) // { icon, text, sr }
 // The flash and seek visuals have no text, so screen readers get this instead.
 const announcement = ref('')
 
@@ -47,7 +48,7 @@ const show = (type, text = undefined) => {
     return
   }
   const message = MESSAGES[type]
-  toast.value = { icon: message.icon, text: text?.trim() ? text : message.text }
+  toast.value = { icon: message.icon, text: text?.trim() ? text : message.text, sr: message.sr }
   hideLater(toast, message.timeout ?? 1000)
 }
 
@@ -114,7 +115,10 @@ defineExpose({ show, seek })
   </Transition>
 
   <div class="pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-1/2 opacity-90">
-    <UiToast :visible="toast !== null" :icon="toast?.icon ?? ''">{{ toast?.text }}</UiToast>
+    <UiToast :visible="toast !== null" :icon="toast?.icon ?? ''">
+      <span v-if="toast?.sr" class="sr-only">{{ toast.sr }}</span>
+      {{ toast?.text }}
+    </UiToast>
   </div>
 </template>
 
