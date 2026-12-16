@@ -16,7 +16,7 @@ export const initialHeaderScroll = { mode: 'docked', anchor: 0, last: 0 }
  * @returns {HeaderScroll}
  */
 export function nextHeaderScroll(state, { y, max, headerHeight }) {
-  // Clamp first: overscroll bounce (y < 0 or y > max) must not read as a direction change.
+  // Clamp first: overscroll bounce (y < 0 or y > max) keeps the current direction.
   const at = Math.min(Math.max(y, 0), Math.max(max, 0))
   const reversed = Math.sign(at - state.last) * Math.sign(state.last - state.anchor) < 0
   const anchor = reversed ? state.last : state.anchor
@@ -26,7 +26,7 @@ export function nextHeaderScroll(state, { y, max, headerHeight }) {
   let mode = state.mode
   if (at <= 0 || headerHeight <= 0) mode = 'docked'
   else if (mode === 'docked') mode = at >= line ? 'hidden' : 'docked'
-  // 4px of hysteresis so resting right on the line cannot flicker.
+  // 4px of hysteresis keeps the header steady when resting on the line.
   else if (mode === 'hidden')
     mode = at < line - 4 ? 'docked' : travel <= -line ? 'revealed' : 'hidden'
   else if (travel >= line) mode = 'hidden'

@@ -116,6 +116,18 @@ pnpm format    # Prettier 格式化 src/ 與 scripts/
 - `const` / `let`，不用 `var`；沒重新賦值就用 `const`。
 - 有現代寫法就用現代寫法：箭頭函式 callback、物件簡寫、template literal（script 與 template 都檢查）、rest / spread（不用 `arguments`、`apply`、`Object.assign({}, …)`）、`**`、`Object.hasOwn`。
 
+## 註解規則
+
+- 只在關鍵 method，以及「沒有註解就無法正確理解語意」的地方寫註解（例如「為什麼這樣做」、隱含的限制、資料形狀）。其他地方不寫註解：重述程式碼、分段分隔線、樣板註解都刪掉。
+- 用簡潔清楚的英文，直接陳述事實，給明確的正面描述。避免防禦式措辭與過度鋪墊。
+- 嚴格禁用否定對比句型（「不是⋯⋯而是⋯⋯」、「並非⋯⋯而是⋯⋯」，英文的 `X, not Y`、`instead of`、`rather than`）。表達觀點時直接說明事物本身，省略否定描述。
+- 除非必要，不放 references（檔案路徑、網址、來源出處）。
+
+```js
+// ✗ shallowRef: a deep ref would proxy the engine, and the checks would always bail out.
+// ✓ shallowRef keeps the engine unproxied, so the `hls.value !== engine` checks compare the real object.
+```
+
 ## 樣式規則
 
 `pnpm lint` 會透過 `scripts/check-units.js` 自動檢查前兩條（掃描 `src/` 內所有 `.vue` 與 `.css`）。

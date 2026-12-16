@@ -1,12 +1,10 @@
-// Enforces the sizing rule: spacing/type use tokens or rem; px only for borders and shadows; no em.
+// Enforces the sizing rule: spacing and type use tokens or rem; px is for borders, rings, outlines and shadows; em is banned.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// Tailwind utility prefixes where a px arbitrary value is allowed (border widths, shadows, rings, outlines).
 const PX_OK_UTILITY =
   /^-?(border(-[xytrblse])?|ring|ring-offset|shadow|inset-shadow|drop-shadow|outline|outline-offset|divide-[xy])$/
-// CSS properties where px is allowed.
 const PX_OK_PROPERTY =
   /^(border(-[a-z-]+)?|box-shadow|outline(-[a-z-]+)?|text-shadow|filter|--shadow[a-z-]*)$/
 
@@ -24,7 +22,7 @@ export function findViolations(source) {
         problems.push(`${at}: px in ${prefix}-[${value}]`)
     }
 
-    // Arbitrary values were checked above; blank them so `variant:utility-[…]` is not read as CSS.
+    // Arbitrary values were checked above; blanking them keeps `variant:utility-[…]` out of the CSS pass.
     const bare = line.replace(/\[[^\]]*\]/g, '[]')
     for (const [, property, value] of bare.matchAll(
       /(?:^|[;{\s"'])(-{0,2}[a-z][a-z-]*)\s*:\s*([^;{}"']+)/g

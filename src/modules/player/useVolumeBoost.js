@@ -21,10 +21,9 @@ export const splitVolume = (sliderVolume) => {
 }
 
 /**
- * Player state + toast for a `volumechange` not caused by our own writes (Firefox PiP slider,
- * mute button, keyboard). Any change to `video.volume` takes over the slider and cancels boost;
- * a pure mute toggle keeps the current volume and boost. `writeBack` asks the caller to write
- * `nextVolume` back to the element, to keep "slider 0 = muted" and to unmute at an audible level.
+ * Maps an external `volumechange` (Firefox PiP slider, mute button, keys) to player state and a toast.
+ * A volume change takes over the slider and cancels boost; a mute toggle keeps both.
+ * `writeBack`: write `nextVolume` back to the element, so slider 0 stays muted and unmute is audible.
  */
 export const reconcileExternalVolume = ({
   currentVolume,
@@ -136,7 +135,7 @@ export function useVolumeBoost(videoRef, volume, notify) {
     if (showAction === true) notify(video.muted ? 'volumeMute' : 'volumeUnmute')
   }
 
-  /** Mute without a toast (autoplay-blocked fallback); echo is ignored by `onVolumeChange`. */
+  /** Autoplay-blocked fallback: mutes silently and records the state so `onVolumeChange` skips the echo. */
   const muteSilently = () => {
     const video = videoRef.value
     if (!video) return
@@ -145,7 +144,6 @@ export function useVolumeBoost(videoRef, volume, notify) {
     isMuted.value = true
   }
 
-  /** Silent sync for loadeddata: adopt the element's state without a toast. */
   const syncVolumeState = () => {
     const video = videoRef.value
     if (!video) return
@@ -157,6 +155,7 @@ export function useVolumeBoost(videoRef, volume, notify) {
   const onVolumeChange = () => {
     const video = videoRef.value
     if (!video) return
+    // Echo of our own write.
     if (
       syncedVideoVolume !== null &&
       Math.abs(video.volume - syncedVideoVolume) <= VOLUME_EPSILON &&

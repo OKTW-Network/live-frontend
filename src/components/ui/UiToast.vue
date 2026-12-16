@@ -1,16 +1,15 @@
 <script setup>
 import UiIcon from './UiIcon.vue'
 
-// Sonner-style toast body. Placement and timing are up to the caller.
+// Toast body; the caller owns placement and timing.
 defineProps({
   visible: Boolean,
-  /** Heroicons name, see UiIcon. */
   icon: { type: String, default: '' }
 })
 </script>
 
 <template>
-  <!-- The live region stays mounted: screen readers miss regions that appear with their content. -->
+  <!-- The live region stays mounted: screen readers announce changes in regions already present. -->
   <div role="status" aria-live="polite" class="pointer-events-none">
     <Transition
       enter-from-class="opacity-0 scale-95"

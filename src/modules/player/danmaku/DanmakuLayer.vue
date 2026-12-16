@@ -27,7 +27,7 @@ const remove = (id) => {
   itemRefs.delete(id)
 }
 
-// Hidden items never fire animationend; drop them so re-enabling starts clean instead of replaying.
+// Hidden items skip animationend; dropping them lets re-enabling start clean.
 watch(danmakuEnabled, (enabled) => {
   if (enabled) return
   flying.value = []
@@ -45,7 +45,7 @@ const launch = async (message) => {
   const lanes = Math.max(1, Math.floor((el.clientHeight * LANE_AREA) / laneHeight))
   const now = performance.now()
   const lane = pickLane(freeAt, now, lanes)
-  if (lane === -1) return // screen full: drop rather than overlap
+  if (lane === -1) return // every lane busy: drop the message
 
   // Hold the lane until we can measure the message, then until its tail clears the right edge.
   freeAt = occupyLane(freeAt, lane, now + 1000)
@@ -86,7 +86,7 @@ onBullet((message) => {
       >{{ item.text }}</span
     >
 
-    <!-- Reduced motion: a short fading list instead of moving text. -->
+    <!-- Reduced motion: a short fading list. -->
     <TransitionGroup
       tag="ul"
       class="absolute bottom-[3.5rem] left-sm flex max-w-2/3 flex-col gap-3xs text-xs md:bottom-[4.5rem] md:left-md md:max-w-1/2 md:gap-2xs md:text-sm"

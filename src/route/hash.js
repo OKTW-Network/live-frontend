@@ -33,7 +33,7 @@ export function parseHash(hash) {
   return { streamer, file: undefined, isLive: false, targetFilename: undefined, params: {} }
 }
 
-/** Builds the hash (without '#') for a route; inverse of parseHash. */
+/** Builds the hash (the part after '#') for a route; inverse of parseHash. */
 export function formatHash({ streamer, file, params = {} }) {
   if (!file) return streamer
   const suffix = Object.entries(params)

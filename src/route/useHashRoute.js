@@ -34,7 +34,7 @@ export function useHashRoute() {
     return toHref(formatHash({ ...route.value, params }))
   }
 
-  /** Absolute URL of the current route without any params. */
+  /** Absolute URL of the current route with its params stripped. */
   const hrefWithoutParams = () => toHref(formatHash({ ...route.value, params: {} }))
 
   return { route, hrefWithParams, hrefWithoutParams }

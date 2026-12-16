@@ -8,7 +8,7 @@ const WS_URL = 'wss://live.oktw.one/ws'
 
 const { nickname } = usePreferences()
 
-// App-wide chat state; components subscribe to what they need, so the player never re-renders.
+// App-wide chat state; each component subscribes to what it needs, which keeps chat out of the player's render.
 const channel = shallowRef(null)
 const ready = shallowRef(false)
 const viewerCount = shallowRef(0)
@@ -16,8 +16,8 @@ const selfIds = new Set()
 const bullets = createEventHook()
 let sequence = 0
 
-// After a channel switch the previous socket can still close or deliver late;
-// VueUse forwards those callbacks too, so ignore anything from a socket that is no longer current.
+// After a channel switch the previous socket can still close or deliver late, and VueUse forwards
+// those callbacks; only the current socket's events count.
 const isCurrent = (socket) => socket === ws.ws.value
 
 const ws = useWebSocket(WS_URL, {

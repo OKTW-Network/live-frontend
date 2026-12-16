@@ -1,5 +1,4 @@
 <script setup>
-// shadcn/ui Button look, written with plain Tailwind.
 defineProps({
   variant: { type: String, default: 'default' },
   size: { type: String, default: 'default' },

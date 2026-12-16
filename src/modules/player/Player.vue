@@ -49,7 +49,6 @@ const { changeQuality, currentQuality, isError, qualityList } = useHlsPlayback(
   toRef(props, 'media')
 )
 
-// ---- Media state -----------------------------------------------------------
 // Phones start in touch mode, so the very first tap already falls through the bars to the video.
 const isTouchMode = ref(window.matchMedia('(pointer: coarse)').matches)
 const isVideoError = ref(false)
@@ -79,7 +78,6 @@ const writeProgressDom = (t) => {
   if (timeTextRef.value) timeTextRef.value.textContent = formatClock(t)
 }
 
-// ---- Show / auto-hide chrome -----------------------------------------------
 const openMenu = ref(null)
 const isTyping = ref(false)
 
@@ -93,7 +91,6 @@ const syncCurrentTime = () => {
 }
 
 const autoHide = useAutoHide(containerRef, {
-  // Stay visible while a menu is open, while typing, or while keyboard focus is on a control.
   canHide: () =>
     openMenu.value === null &&
     !isTyping.value &&
@@ -108,7 +105,6 @@ const onPointerActivity = (event) => {
   autoHide.show(isTouch)
 }
 
-// Primary-button pointerup on a control: keep the chrome up, then act.
 const withPointer = (event, action) => {
   if (!event.isPrimary || event.button !== 0) return
   event.preventDefault()
@@ -134,7 +130,6 @@ const onFocusChange = (event) => {
   if (!isTyping.value) autoHide.show(isTouchMode.value)
 }
 
-// ---- Seeking -----------------------------------------------------------------
 const setTime = () => {
   const t = draggingTime ?? currentTime.value
   draggingTime = undefined
@@ -165,7 +160,6 @@ const restoreTime = () => {
 }
 watch(() => props.startTime, restoreTime)
 
-// ---- Playback ----------------------------------------------------------------
 const togglePlay = (showAction = false) => {
   const video = videoRef.value
   if (!props.media || !video) return
@@ -196,7 +190,6 @@ const setPlaybackRate = (rate) => {
   if (videoRef.value) videoRef.value.playbackRate = rate
 }
 
-// ---- Volume ------------------------------------------------------------------
 const { volume } = usePreferences()
 const {
   isMuted,
@@ -218,7 +211,6 @@ const onVolumeWheel = (event) => {
   else volumeUp()
 }
 
-// ---- Input -------------------------------------------------------------------
 const tap = useTapGestures({
   setTouchMode: (isTouch) => (isTouchMode.value = isTouch),
   show: autoHide.show,
@@ -243,7 +235,6 @@ usePlayerShortcuts(
   () => Boolean(props.media && videoRef.value)
 )
 
-// ---- Video element events ------------------------------------------------------
 const onLoadedData = () => {
   const video = videoRef.value
   isBuffering.value = false
@@ -269,7 +260,6 @@ const onVideoError = (event) => {
   isBuffering.value = false
   isVideoError.value = true
   if (error.code !== MediaError.MEDIA_ERR_DECODE) return
-  // Recover from decode errors by reloading at the same position.
   const video = videoRef.value
   const time = video.currentTime
   video.pause()
@@ -281,11 +271,10 @@ const onVideoError = (event) => {
 const publishedText = computed(() =>
   props.media?.publishedAt ? formatDateTime(props.media.publishedAt) : ''
 )
-// Opacity only (not visibility): hidden controls stay in the accessibility tree, and focusing one shows the bar.
+// Opacity keeps hidden controls in the accessibility tree, and focusing one shows the bar.
 const hideWithChrome =
   'group-[.auto-hidden]/player:pointer-events-none group-[.auto-hidden]/player:opacity-0'
 const hidable = `transition-opacity duration-200 ${hideWithChrome}`
-// The centre play/pause fades on a non-linear curve, like the other centre feedback.
 const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithChrome}`
 </script>
 
@@ -333,7 +322,6 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
         <UiSpinner />
       </div>
 
-      <!-- Touch: big centre play/pause -->
       <div
         v-if="media && isTouchMode"
         class="absolute top-1/2 left-1/2 -translate-1/2"
@@ -352,7 +340,6 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
         </button>
       </div>
 
-      <!-- Top bar: title, live state, share -->
       <div
         v-if="media"
         class="chrome-bar absolute inset-x-0 top-0 bg-linear-to-b from-black/90 via-black/10 to-transparent px-md pt-sm pb-xl"
@@ -402,7 +389,6 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
         </div>
       </div>
 
-      <!-- Bottom bar: progress and controls -->
       <div
         v-if="media"
         class="chrome-bar absolute inset-x-0 bottom-0 flex flex-col gap-2xs bg-linear-to-t from-black/90 via-black/10 to-transparent px-md pt-xl pb-xs"
@@ -450,9 +436,8 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
           </div>
 
           <!-- Wide: fills the gap between the groups. Narrow: wraps to a full-width row below them.
-               56rem ≈ both groups (~30rem on a live page) + the danmaku input (~16.5rem: icon, 13rem message box,
-               send button), with ~8rem to spare.
-               `empty:` drops it when the slot renders nothing (only a v-if comment). -->
+               56rem ≈ both groups (~30rem on a live page) + the danmaku input (~16.5rem), with room to spare.
+               `empty:` hides it when the slot renders only a v-if comment. -->
           <div
             class="order-last min-w-0 basis-full empty:hidden @4xl:order-none @4xl:flex-1 @4xl:basis-0"
           >

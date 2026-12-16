@@ -9,7 +9,6 @@ import { useHashRoute } from './route/useHashRoute.js'
 import { useMedia } from './composables/useMedia.js'
 import { usePreferences } from './composables/usePreferences.js'
 
-// The player and danmaku live in their own chunk; list pages never download them.
 const WatchPage = defineAsyncComponent(() => import('./pages/WatchPage.vue'))
 
 const { route } = useHashRoute()

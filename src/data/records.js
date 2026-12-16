@@ -28,7 +28,6 @@ export function parseRecordList(list, recordUrl = RECORD_URL) {
     .sort((a, b) => a.publishTime - b.publishTime)
 }
 
-/** The playlist entry for a streamer's live stream. */
 export function liveEntry(streamer, isLive, liveUrl = LIVE_URL) {
   return Object.freeze({
     streamer,
@@ -46,7 +45,6 @@ export function streamersByRecency(records) {
   return [...new Set(records.toReversed().map((record) => record.streamer))]
 }
 
-/** Lookup tables so pages do not rescan the whole list. */
 export function indexMedia(media) {
   const byName = new Map()
   const byStreamer = new Map()

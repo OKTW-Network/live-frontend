@@ -2,7 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 
-// shadcn/ui DropdownMenu look. The trigger slot receives `toggle` and the ARIA attrs to bind.
+// The trigger slot receives `toggle` and the ARIA attributes to bind.
 const props = defineProps({
   side: { type: String, default: 'bottom' },
   align: { type: String, default: 'end' },
@@ -64,7 +64,7 @@ watch(open, async (isOpen) => {
 })
 
 const onKeydown = (event) => {
-  // Keys inside the menu must not reach the player's document-level shortcuts.
+  // Keys inside the menu stay away from the player's document-level shortcuts.
   event.stopPropagation()
   const list = items()
   const index = list.indexOf(document.activeElement)

@@ -13,7 +13,7 @@ const props = defineProps({
   selectedStreamer: { type: String, default: '' },
   // Changes on every navigation; used to close the drawer and reset scroll.
   routeKey: { type: String, default: '' },
-  // Page heading for assistive tech (the visual design has no heading).
+  // Page heading for assistive tech only.
   heading: { type: String, required: true }
 })
 
@@ -25,12 +25,11 @@ const reducedMotion = usePreferredReducedMotion()
 const scrollToTop = () =>
   main.value?.scrollTo({ top: 0, behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth' })
 
-// Back-to-top appears once the user is more than one screen down.
 const { y } = useScroll(main)
 const showBackToTop = computed(() => y.value > (main.value?.clientHeight ?? Infinity))
 const backToTop = () => {
   scrollToTop()
-  // The button disappears at the top; keep keyboard focus somewhere sensible.
+  // The button disappears at the top, so focus moves to <main>.
   main.value?.focus({ preventScroll: true })
 }
 
@@ -62,7 +61,7 @@ watch(
 
 <template>
   <div class="grid h-dvh lg:grid-cols-[13%_1fr]">
-    <!-- Hash routing owns location.hash, so the skip link focuses <main> instead of linking to #main. -->
+    <!-- Hash routing owns location.hash, so the skip link focuses <main> directly. -->
     <UiButton
       class="fixed! top-xs left-xs z-50 -translate-y-[200%] focus-visible:translate-y-0"
       @click="main?.focus()"
@@ -82,7 +81,7 @@ watch(
       :class="{ 'header-revealed': headerMode === 'revealed' }"
       :style="{ '--header-h': `${headerHeight}px` }"
     >
-      <!-- Sticky inside the scroller so it can slide away without leaving a gap. -->
+      <!-- Sticky inside the scroller so it slides away flush with the content. -->
       <header
         v-if="!isDesktop"
         ref="headerRef"

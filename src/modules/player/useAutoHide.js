@@ -2,7 +2,7 @@ import { onBeforeUnmount } from 'vue'
 
 /**
  * Hides the player chrome after a short idle period by toggling `auto-hidden` on the container.
- * Uses plain variables, not refs: `isVisible()` sits on the timeupdate hot path.
+ * Plain variables keep `isVisible()` cheap on the timeupdate hot path.
  */
 export function useAutoHide(containerRef, { canHide = () => true, onShow } = {}) {
   let timer = null
@@ -37,7 +37,7 @@ export function useAutoHide(containerRef, { canHide = () => true, onShow } = {})
     visible = true
     containerRef.value?.classList.remove('auto-hidden')
     if (wasHidden) onShow?.()
-    // One pending timer at a time; pointermove does not thrash timers.
+    // One pending timer at a time, so frequent pointermove calls stay cheap.
     if (!timer) timer = setTimeout(hide, delay)
   }
 

@@ -3,8 +3,8 @@ import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
 
 export const useHlsPlayback = (videoRef, mediaRef) => {
-  // shallowRef: a deep ref would proxy the engine, and the `hls.value !== engine` checks in the
-  // event handlers would always bail out (no quality list, no error recovery).
+  // shallowRef keeps the engine unproxied, so the `hls.value !== engine` checks in the event
+  // handlers compare the real object.
   const hls = shallowRef(null)
   const isError = ref(false)
   const qualityList = ref([])

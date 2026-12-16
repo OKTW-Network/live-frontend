@@ -1,7 +1,6 @@
-// Chinese font strategy: Noto Sans TC is large, so it never blocks rendering.
-// After first paint we fetch its CSS, pull the slices for the text on screen, then switch the
-// font stack once (html.fonts-ready) instead of swapping glyph by glyph. Until then CJK uses system fonts.
-// A weight range makes Google serve one variable face per slice, so one load covers 400–700.
+// Noto Sans TC is large and loads after first paint: fetch its CSS, load the slices for the text on
+// screen, then switch the font stack once via html.fonts-ready. CJK uses system fonts until then.
+// A weight range makes Google serve one variable face per slice, covering 400–700 in one load.
 const NOTO_SANS_TC =
   'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap'
 

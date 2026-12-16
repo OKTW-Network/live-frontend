@@ -15,7 +15,7 @@ export default [
       globals: { ...globals.browser }
     }
   },
-  // ES6+ floor: no pre-ES2015 patterns where a modern form exists (script blocks and templates alike).
+  // ES6+ floor: the modern form wherever one exists, in script blocks and templates.
   {
     rules: {
       'no-var': 'error',

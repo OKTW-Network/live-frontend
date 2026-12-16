@@ -11,7 +11,6 @@ const createProxyOptions = () => ({
   followRedirects: true
 })
 
-// https://vite.dev/config/
 export default defineConfig({
   base: '',
   plugins: [vue(), tailwindcss()],

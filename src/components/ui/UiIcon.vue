@@ -1,7 +1,6 @@
 <script setup>
-// Heroicons (24/outline) loaded from jsDelivr instead of the bundle: origin bandwidth is paid, CDN
-// bandwidth is not. Drawn as a CSS mask so the icon takes currentColor. Decorative by default;
-// name the control that contains it instead.
+// Heroicons 24/outline from jsDelivr: origin bandwidth is paid, CDN bandwidth is free.
+// Drawn as a CSS mask in currentColor. Decorative; the containing control carries the name.
 defineProps({
   /** Heroicons file name, e.g. "play", "speaker-x-mark". */
   name: { type: String, required: true }

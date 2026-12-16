@@ -35,8 +35,8 @@ describe('splitVolume', () => {
   })
 })
 
-// Inputs mirror what Firefox's PiP window writes (toolkit/components/pictureinpicture/content/player.js):
-// the slider sends SetVolume (and Mute at 0, Unmute when leaving mute); the button toggles muted only.
+// Firefox PiP writes: the slider sets volume (muting at 0, unmuting when it leaves 0);
+// the mute button toggles muted and restores its last volume on unmute.
 describe('reconcileExternalVolume', () => {
   const reconcile = (state) =>
     reconcileExternalVolume({ lastNonZeroVolume: 80, currentMuted: false, ...state })

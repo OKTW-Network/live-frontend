@@ -24,7 +24,7 @@ defineEmits(['enter'])
       />
     </svg>
     <UiButton variant="brand" size="lg" class="min-h-[15vh] w-full" @click="$emit('enter')">
-      <!-- UiButton does not merge classes: override conflicting utilities with `!` or on inner elements. -->
+      <!-- UiButton keeps its own classes; the text size goes on this inner span. -->
       <span class="text-heading">進入 Enter</span>
     </UiButton>
     <UiButton variant="outline" class="w-full" disabled>離開 Leave</UiButton>

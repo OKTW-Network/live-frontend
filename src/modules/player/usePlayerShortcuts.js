@@ -22,9 +22,9 @@ export function usePlayerShortcuts(handlers, isEnabled = () => true) {
     M: handlers.toggleMute
   }
 
-  // Enter/Space activate a control the user reached with the keyboard (Tab), but still drive
-  // the player after a mouse click on a control. :focus-visible cannot tell these apart, because
-  // Chrome turns it on for the clicked button as soon as any key is pressed.
+  // Enter/Space activate a control reached with Tab, and drive the player after a mouse click on a
+  // control. Chrome turns on :focus-visible for a clicked button at the first key press, so this
+  // tracks how focus arrived.
   let lastInputWasKeyboard = false
   let focusFromKeyboard = false
   // Capture phase: the dropdown menu stops keydown propagation.

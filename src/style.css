@@ -1,10 +1,6 @@
 @import 'tailwindcss';
 
-/*
- * Design tokens follow the shadcn/ui (zinc) semantic variables.
- * Sizing rule: spacing and type use --space-* / --text-* tokens or explicit rem.
- * px is allowed only for border widths and shadows; em is not allowed.
- */
+/* Design tokens follow the shadcn/ui (zinc) semantic variables. */
 
 :root {
   --radius: 0.625rem;
@@ -29,7 +25,6 @@
   --ring: oklch(0.705 0.015 286.067);
   --sidebar: oklch(0.985 0 0);
 
-  /* Brand colors kept from the original site. */
   --live: #ff4141;
   --brand: #4daa47;
   --brand-foreground: oklch(1 0 0);
@@ -68,7 +63,7 @@
   }
 }
 
-/* Geist renders Latin; CJK falls through to system fonts until Noto Sans TC is ready (src/fonts.js). */
+/* Geist renders Latin; CJK uses system fonts until Noto Sans TC is ready. */
 :root {
   --font-cjk-fallback:
     'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', system-ui, sans-serif;
@@ -161,7 +156,6 @@
 }
 
 @layer components {
-  /* UiIcon: a Heroicons SVG from the CDN used as a mask, so it is painted in currentColor. */
   .ui-icon {
     display: inline-block;
     flex-shrink: 0;

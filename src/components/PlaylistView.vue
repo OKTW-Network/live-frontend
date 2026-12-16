@@ -5,12 +5,12 @@ import RecordCard from './RecordCard.vue'
 import { rowWindow } from './rowWindow.js'
 
 const props = defineProps({
-  // Oldest first; the view shows the newest first.
+  // Records are oldest first; the view shows newest first.
   list: { type: Array, required: true }
 })
 
-// Virtual grid: only rows within one viewport above and below the visible area are mounted.
-// Rows have uniform height, so the rest of the list is two spacers of rows × row height.
+// Virtual grid: the visible rows plus one viewport above and below are mounted.
+// Rows share one height, so two spacers of rows × row height stand in for the rest.
 const ordered = computed(() => props.list.toReversed())
 
 const grid = ref(null)
@@ -37,7 +37,7 @@ const range = computed(() =>
       })
     : { first: 0, last: Math.min(totalRows.value, 4) }
 )
-// Separate computeds so scrolling within the same rows does not re-render.
+// Separate computeds: scrolling within the same rows keeps the render unchanged.
 const first = computed(() => range.value.first)
 const last = computed(() => range.value.last)
 
@@ -59,7 +59,7 @@ const measureLayout = () => {
   measureGridTop()
 }
 
-// Content above the grid (the player on the watch page) can change height without resizing the grid.
+// Content above the grid (the watch page player) can change height while the grid keeps its size.
 const measureGridTop = () => {
   if (!grid.value) return
   const scrollerTop = scroller.value?.getBoundingClientRect().top ?? 0
@@ -74,7 +74,7 @@ const measureRows = () => {
   const span =
     cards[cards.length - 1].getBoundingClientRect().bottom - cards[0].getBoundingClientRect().top
   const measured = (span + gap.value) / rows
-  // Ignore sub-pixel noise so the window cannot ping-pong between two measurements.
+  // Ignore sub-pixel noise; it would ping-pong the window between two measurements.
   if (Math.abs(measured - rowHeight.value) > 0.5) rowHeight.value = measured
 }
 

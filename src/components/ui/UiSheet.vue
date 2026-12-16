@@ -2,7 +2,6 @@
 import { nextTick, ref, watch } from 'vue'
 import { onKeyStroke, useScrollLock } from '@vueuse/core'
 
-// shadcn/ui Sheet (side="left") look.
 defineProps({ label: { type: String, required: true } })
 const open = defineModel('open', { type: Boolean, default: false })
 
@@ -26,7 +25,6 @@ onKeyStroke('Escape', () => {
   if (open.value) open.value = false
 })
 
-// Modal dialog: keep Tab inside the panel.
 const trapTab = (event) => {
   if (event.key !== 'Tab') return
   const focusables = [...panel.value.querySelectorAll('a[href], button:not([disabled]), input')]

@@ -8,9 +8,9 @@ defineOptions({ name: 'PlayerActionToast' })
 // Three kinds of player feedback:
 // - play / pause: an icon-only flash in the centre
 // - seeking: a blurred half-ellipse on that side with the signed seconds, summed while it is shown
-// - everything else (volume, autoplay notice): a toast with icon and text
+// - everything else (volume, autoplay notice): a toast with an icon and optional text
 const MESSAGES = {
-  // Icon and number read at a glance; `sr` names what screen readers would otherwise miss.
+  // `sr`: screen-reader text for an icon-only or number-only toast.
   volumeUp: { icon: 'speaker-wave', text: '', sr: '音量' },
   volumeDown: { icon: 'speaker-wave', text: '', sr: '音量' },
   volumeMute: { icon: 'speaker-x-mark', text: '', sr: '靜音' },
@@ -25,7 +25,7 @@ const MESSAGES = {
 const flash = ref(null) // { icon, key }
 const seeking = ref(null) // { seconds }
 const toast = ref(null) // { icon, text, sr }
-// The flash and seek visuals have no text, so screen readers get this instead.
+// Screen-reader text for the textless flash and seek visuals.
 const announcement = ref('')
 
 const timers = new Map()
@@ -39,7 +39,7 @@ const hideLater = (target, ms) => {
 
 let flashKey = 0
 
-/** play / pause flash, or a text toast for the other message types. */
+/** play / pause flash, or a toast for the other message types. */
 const show = (type, text = undefined) => {
   if (type === 'play' || type === 'pause') {
     flash.value = { icon: type, key: ++flashKey }
@@ -124,8 +124,8 @@ defineExpose({ show, seek })
 
 <style scoped>
 /* Half-ellipses that bulge in from the edge, like a thumb press on that side. The mask keeps
-   them solid to 70% of the radius, then fades faster and faster (alpha = 1 - t^2) to nothing,
-   so the shape reads clearly with no visible edge. */
+   them solid to 70% of the radius, then fades faster and faster (alpha = 1 - t^2)
+   to a soft edge. */
 .seek-left,
 .seek-right {
   -webkit-mask-image: var(--fade);

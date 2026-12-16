@@ -15,7 +15,7 @@ const { index } = useMedia()
 const { hrefWithParams, hrefWithoutParams } = useHashRoute()
 const { connect, disconnect } = useChat()
 
-// Depends only on the target file and the index, so chat traffic never recreates it.
+// Depends on the target file and the index alone, so chat traffic leaves it untouched.
 const targetFilename = computed(() => props.route.targetFilename)
 const media = computed(() => {
   const item = index.value.byName.get(targetFilename.value)
@@ -28,7 +28,7 @@ const media = computed(() => {
   }
 })
 
-// One chat channel per media file, as before (e.g. `cute_panda.m3u8`, `cute_panda-1698758357.mp4`).
+// One chat channel per media file, e.g. `cute_panda.m3u8`, `cute_panda-1698758357.mp4`.
 watch(targetFilename, (name) => name && connect(name), { immediate: true })
 onUnmounted(disconnect)
 
@@ -43,10 +43,9 @@ const copy = (text) => navigator.clipboard?.writeText(text)
 </script>
 
 <template>
-  <!-- Slot content reads its own state (useChat) so chat traffic does not re-render the player. -->
-  <!-- Phone portrait: the header never rests half scrolled. These zero-height markers sit where the
-       player starts (the sticky player itself cannot be a snap area): one snaps the page to the top,
-       the other to "header gone, player at the top". AppShell's <main> is the proximity snap container. -->
+  <!-- Phone portrait: the header snaps fully in or fully out. These zero-height markers stand in for the
+       sticky player as snap areas: one snaps the page to the top, the other to "header gone, player at
+       the top". AppShell's <main> is the proximity snap container. -->
   <div
     aria-hidden="true"
     class="max-lg:portrait:snap-start max-lg:portrait:scroll-mt-(--header-h)"

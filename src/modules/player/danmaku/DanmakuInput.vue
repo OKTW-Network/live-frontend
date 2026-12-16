@@ -8,7 +8,6 @@ import { usePreferences } from '@/composables/usePreferences.js'
 
 // Nickname input is hidden; messages go out under the stored nickname (default 'anonymous').
 const { ready, sendMessage } = useChat()
-// Turning danmaku off hides its input too.
 const { danmakuEnabled } = usePreferences()
 
 const message = ref('')
@@ -20,7 +19,7 @@ const submit = () => {
 }
 
 const onKeydown = (event) => {
-  // Enter that confirms an IME composition (Chinese/Japanese input) must not send.
+  // Enter during IME composition (Chinese/Japanese input) confirms a candidate; skip it.
   if (event.key !== 'Enter' || event.isComposing) return
   submit()
 }

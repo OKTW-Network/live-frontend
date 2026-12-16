@@ -7,7 +7,7 @@ import {
   streamersByRecency
 } from '@/data/records.js'
 
-// App-wide media state. shallowRef + frozen items: ~2000 records never get deep proxies.
+// App-wide media state. shallowRef + frozen items keep ~2000 records as plain objects.
 const records = shallowRef([])
 const streams = shallowRef([]) // one live entry per known streamer, live ones first
 const isError = shallowRef(false)
@@ -39,7 +39,7 @@ function load() {
   return loading
 }
 
-/** Adds a streamer that has no recordings yet when someone opens their live URL directly. */
+/** Adds a streamer with zero recordings when someone opens their live URL directly. */
 async function ensureStream(streamer) {
   await load()
   if (!streamer || streams.value.some((s) => s.streamer === streamer)) return

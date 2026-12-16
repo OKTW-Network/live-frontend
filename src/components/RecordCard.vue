@@ -13,12 +13,12 @@ const base = computed(() => props.media.src.slice(0, props.media.src.lastIndexOf
 const formats = ref(['jxl', 'avif', 'png'])
 const isLoaded = ref(false)
 
-// A chosen <source> that 404s does not fall back on its own; drop it so the browser tries the next.
+// A chosen <source> that 404s stays chosen; removing it makes the browser try the next one.
 const onError = () => {
   if (formats.value.length > 0) formats.value = formats.value.slice(1)
 }
 
-// Explicit name so screen readers hear one tidy phrase instead of three text fragments.
+// Explicit name: screen readers hear one phrase for the whole card.
 const label = computed(() =>
   props.media.isLive
     ? `${props.media.streamer}, live now`
