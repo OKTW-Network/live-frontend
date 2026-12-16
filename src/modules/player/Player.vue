@@ -202,7 +202,9 @@ const {
   isMuted,
   maxVolume,
   setVolume,
-  syncMuteState,
+  syncVolumeState,
+  onVolumeChange,
+  muteSilently,
   volumeUp,
   volumeDown,
   resetVolume,
@@ -248,14 +250,14 @@ const onLoadedData = () => {
   duration.value = video.duration
   isPaused.value = video.paused
   playbackRate.value = video.playbackRate
-  syncMuteState()
+  syncVolumeState()
   syncCurrentTime()
   restoreTime()
   autoHide.show()
 
   video.play()?.catch((error) => {
     if (error.name !== 'NotAllowedError') return
-    video.muted = true
+    muteSilently()
     notify('volumeUnavailable')
     video.play()
   })
@@ -308,7 +310,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
         @durationchange="duration = videoRef.duration"
         @play="isPaused = false"
         @pause="isPaused = true"
-        @volumechange="syncMuteState"
+        @volumechange="onVolumeChange"
         @ratechange="playbackRate = videoRef.playbackRate"
         @pointerup="tap.onPointerUp"
         @loadstart="isBuffering = true"
