@@ -369,6 +369,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
             <span v-else-if="publishedText" class="text-sm text-white/80">{{ publishedText }}</span>
           </div>
           <UiDropdownMenu
+            label="Share"
             :open="openMenu === 'share'"
             align="end"
             @update:open="(o) => (openMenu = o ? 'share' : null)"
@@ -384,13 +385,18 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
                 <UiIcon name="share" class="size-5" />
               </button>
             </template>
-            <UiDropdownMenuItem @click="$emit('copy-link')">複製影片連結</UiDropdownMenuItem>
+            <UiDropdownMenuItem aria-label="Copy link" @click="$emit('copy-link')">
+              <UiIcon name="link" class="size-4" />
+            </UiDropdownMenuItem>
             <UiDropdownMenuItem
               v-if="media.kind !== 'live'"
+              :aria-label="`Copy link at ${formatClock(currentTime)}`"
               @click="$emit('copy-time-link', currentTime)"
             >
-              複製目前時間的連結
-              <template #description>{{ formatClock(currentTime) }}</template>
+              <span class="flex items-center gap-xs">
+                <UiIcon name="clock" class="size-4" />
+                <span class="tabular-nums">{{ formatClock(currentTime) }}</span>
+              </span>
             </UiDropdownMenuItem>
           </UiDropdownMenu>
         </div>
@@ -467,7 +473,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
             <UiDropdownMenu
               v-if="qualityList.length > 1"
               side="top"
-              label="畫質"
+              label="Quality"
               :open="openMenu === 'quality'"
               @update:open="(o) => (openMenu = o ? 'quality' : null)"
             >
@@ -496,7 +502,7 @@ const hidableSoft = `transition-opacity duration-600 ease-out-quint ${hideWithCh
             </UiDropdownMenu>
             <UiDropdownMenu
               side="top"
-              label="速度"
+              label="Playback speed"
               :open="openMenu === 'speed'"
               @update:open="(o) => (openMenu = o ? 'speed' : null)"
             >

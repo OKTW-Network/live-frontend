@@ -111,19 +111,12 @@ const position = {
         ref="content"
         role="menu"
         :aria-label="props.label || undefined"
-        class="absolute z-50 min-w-32 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+        class="absolute z-50 min-w-24 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
         :class="[position[placedSide], align === 'end' ? 'right-0' : 'left-0']"
         :style="maxHeight === null ? undefined : { maxHeight: `${maxHeight}px` }"
         @keydown="onKeydown"
         @click="onClick"
       >
-        <div
-          v-if="label"
-          aria-hidden="true"
-          class="px-xs py-1.5 text-sm font-medium text-muted-foreground"
-        >
-          {{ label }}
-        </div>
         <slot />
       </div>
     </Transition>

@@ -6,7 +6,7 @@ const { viewerCount, ready } = useChat()
 </script>
 
 <template>
-  <span v-if="ready" class="flex items-center gap-3xs text-sm text-white/80" title="Viewers">
+  <span v-if="ready" class="flex items-center gap-3xs text-sm text-white/80">
     <UiIcon name="eye" class="size-4" aria-hidden="true" />
     <span class="tabular-nums">{{ viewerCount }}</span>
     <span class="sr-only">viewers</span>
